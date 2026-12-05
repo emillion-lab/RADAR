@@ -1,0 +1,204 @@
+--- a/index.html
++++ b/index.html
+@@ -5,3 +5,3 @@
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<title>RADAR — цикли, сценарии и реакции на пазарите</title>
++<title>RADAR</title>
+ <style>
+@@ -75,2 +75,6 @@
+   .hint { color: var(--gold); font-size: 14px; }
++  html[lang=bg] .en, html[lang=en] .bg { display: none; }
++  .langs { display: flex; justify-content: flex-end; gap: 6px; }
++  .langs button { background: var(--card); color: var(--text2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 14px; cursor: pointer; }
++  .langs button.on { color: var(--gold); border-color: var(--gold); }
+   .cyc { padding: 10px 6px; border-top: 1px solid var(--line); font-size: 16px; } .cyc.click { cursor: pointer; } .cyc.sel { background: rgba(217,180,90,.12); } .cyc.cur { color: var(--gold); } .cyc.cur .sub { color: var(--text2); }
+@@ -80,7 +84,8 @@
+ <main>
++  <div class="langs"><button data-l="bg">БГ</button><button data-l="en">EN</button></div>
+   <div class="brand">R A D A R</div>
+-  <h1>Пазарни цикли и сценарии</h1>
+-  <div class="lead">Биткойн · Етериум · Злато · S&amp;P 500 · история и коридор до 2030 · <span id="gen"></span></div>
++  <h1><span class="bg">Пазарни цикли и сценарии</span><span class="en">Market cycles and scenarios</span></h1>
++  <div class="lead"><span class="bg">Биткойн · Етериум · Злато · S&amp;P 500 · история и възможен път до 2030</span><span class="en">Bitcoin · Ethereum · Gold · S&amp;P 500 · history and a possible path to 2030</span> · <span id="gen"></span></div>
+ 
+-  <div class="tabs"><button id="t-scale" class="on">📈 Скала</button><button id="t-week">🗓 Тази седмица</button></div>
++  <div class="tabs"><button id="t-scale" class="on">📈 <span class="bg">Скала</span><span class="en">Scale</span></button><button id="t-week">🗓 <span class="bg">Тази седмица</span><span class="en">This week</span></button></div>
+ 
+@@ -97,7 +102,7 @@
+     <div class="card">
+-      <div class="chips" style="margin:0 0 6px"><button id="r-2010" class="on">2010–2030</button><button id="r-all">цялата история</button></div>
+-      <svg id="main" viewBox="0 0 700 400" role="img" aria-label="Цена, фази и сценарии"></svg>
++      <div class="chips" style="margin:0 0 6px"><button id="r-2010" class="on">2010–2030</button><button id="r-all"><span class="bg">цялата история</span><span class="en">full history</span></button></div>
++      <svg id="main" viewBox="0 0 700 400" role="img"></svg>
+       <div class="legend" id="mainLegend"></div>
+-      <svg id="fed" viewBox="0 0 700 160" role="img" aria-label="Лихва на Fed"></svg>
+-      <div class="legend"><span><span class="sw" style="background:var(--gold)"></span>лихва на Fed (горна граница)</span><span>● повишение</span><span style="color:var(--c1)">● понижение</span><span><span class="sw" style="background:#555;height:8px"></span>shutdown</span></div>
++      <svg id="fed" viewBox="0 0 700 160" role="img"></svg>
++      <div class="legend"><span><span class="sw" style="background:var(--gold)"></span><span class="bg">лихва на Fed (горна граница)</span><span class="en">Fed interest rate (upper bound)</span></span><span>● <span class="bg">повишение</span><span class="en">hike</span></span><span style="color:var(--c1)">● <span class="bg">понижение</span><span class="en">cut</span></span><span><span class="sw" style="background:#555;height:8px"></span><span class="bg">shutdown</span><span class="en">government shutdown</span></span></div>
+     </div>
+@@ -105,4 +110,4 @@
+     <div class="card">
+-      <h3>Ами ако цената стане…</h3>
+-      <div class="calc"><input id="target" type="number" inputmode="decimal" placeholder="въведи цена"><span class="hint">ще се появи като линия на графиката</span></div>
++      <h3><span class="bg">Ами ако цената стане…</span><span class="en">What if the price reaches…</span></h3>
++      <div class="calc"><input id="target" type="number" inputmode="decimal"><span class="hint"><span class="bg">ще се появи като линия на графиката</span><span class="en">it will show up as a line on the chart</span></span></div>
+       <div id="calcOut" class="sub" style="margin-top:8px"></div>
+@@ -110,18 +115,18 @@
+ 
+-    <h2>Къде сме: предишни вълни и сегашната</h2>
++    <h2><span class="bg">Къде сме: предишни вълни и сегашната</span><span class="en">Where we are: past waves and the current one</span></h2>
+     <div class="card" id="cycleCard"></div>
+ 
+-    <h2>Модели и сценарии за 12 месеца</h2>
++    <h2><span class="bg">Модели и сценарии за 12 месеца</span><span class="en">Patterns and scenarios for 12 months</span></h2>
+     <div class="card" id="storyCard"></div>
+ 
+-    <h2>Циклите един върху друг</h2>
+-    <div class="sub">Всеки цикъл започва от своя връх (= 1). Вижда се докъде е стигнал сегашният спрямо миналите на същия месец.</div>
+-    <div class="card"><svg id="overlay" viewBox="0 0 700 320" role="img" aria-label="Цикли от върха"></svg><div class="legend" id="ovLegend"></div></div>
++    <h2><span class="bg">Вълните една върху друга</span><span class="en">The waves on top of each other</span></h2>
++    <div class="sub"><span class="bg">Всяка вълна започва от своя връх (= 1). Вижда се докъде е стигнала сегашната спрямо миналите на същия месец.</span><span class="en">Each wave starts at its own top (= 1), so you can see how far the current one has gone compared with past waves at the same month.</span></div>
++    <div class="card"><svg id="overlay" viewBox="0 0 700 320" role="img"></svg><div class="legend" id="ovLegend"></div></div>
+ 
+-    <h2>Подобни моменти в миналото</h2>
++    <h2><span class="bg">Подобни моменти в миналото</span><span class="en">Similar moments in the past</span></h2>
+     <div class="sub" id="anSub"></div>
+-    <div class="hint">Докосни ред, за да видиш този път на графиката горе.</div>
++    <div class="hint"><span class="bg">Докосни ред, за да видиш този път на графиката горе.</span><span class="en">Tap a row to see that path on the chart above.</span></div>
+     <div class="card"><table id="anTable"></table></div>
+ 
+-    <h2>Година по година</h2>
++    <h2><span class="bg">Година по година</span><span class="en">Year by year</span></h2>
+     <div class="card yearbox">
+@@ -133,8 +138,16 @@
+ 
+-    <h2>Как е сметнато</h2>
++    <h2><span class="bg">Как е сметнато</span><span class="en">How it is calculated</span></h2>
+     <div class="card note" style="margin:0">
+-      <p>Фазите (ръст/спад) са от дневните цени: нов връх или дъно се отбелязва, когато обратното движение стигне 65% за биткойн, 25% за златото и 20% за S&amp;P 500. Графиката показва месечни средни.</p>
+-      <p>Коридорът напред идва от „подобни моменти“: дни в миналото със същия спад от върха на подобно разстояние от него. Пътят след всеки такъв момент се пренася върху днешната цена. Старите движения се смаляват или увеличават според това колко е нервен пазарът днес спрямо тогава. За биткойн се ползват само моменти след 2017 г.: по-ранните ръстове са от много малък пазар и не могат да се повторят.</p>
+-      <p>Когато аналозите са под 5, се показва всеки поотделно, не процентили. Злато преди 2010 г. е по месечни средни (datasets/gold-prices), останалото — Yahoo Finance; лихвата на Fed — от изявленията на federalreserve.gov.</p>
+-      <p class="warnbox">Това е история, пренесена напред, а не предсказание. Няколко аналога означават голяма несигурност. Не е финансов съвет.</p>
++      <div class="bg">
++        <p>Вълните (ръст/спад) са от дневните цени: нов връх или дъно се отбелязва, когато обратното движение стигне 65% за биткойн и етериум, 25% за златото и 20% за S&amp;P 500. Графиката показва месечни средни.</p>
++        <p>Пътят напред идва от „подобни моменти“: дни в миналото със същия спад от върха на подобно разстояние от него. Пътят след всеки такъв момент се пренася върху днешната цена. Старите движения се смаляват или увеличават според това колко е нервен пазарът днес спрямо тогава. За биткойн се ползват само моменти след 2017 г.: по-ранните ръстове са от много малък пазар и не могат да се повторят.</p>
++        <p>Когато подобните моменти са под 5, се показва всеки поотделно, не процентили. Злато преди 2010 г. е по месечни средни (datasets/gold-prices), останалото — Yahoo Finance; лихвата на Fed — от изявленията на federalreserve.gov.</p>
++        <p class="warnbox">Това е история, пренесена напред, а не предсказание. Няколко подобни момента означават голяма несигурност. Не е финансов съвет.</p>
++      </div>
++      <div class="en">
++        <p>The waves (rise/fall) come from daily prices: a new top or bottom is marked when the move back reaches 65% for bitcoin and ethereum, 25% for gold and 20% for the S&amp;P 500. The chart shows monthly averages.</p>
++        <p>The path ahead comes from “similar moments”: days in the past with the same fall from the top at a similar distance from it. What happened after each such moment is carried over to today's price. Old moves are shrunk or stretched by how nervous the market is today compared with then. For bitcoin only moments after 2017 are used: earlier rises came from a very small market and cannot repeat.</p>
++        <p>When there are fewer than 5 similar moments, each one is shown on its own instead of percentiles. Gold before 2010 is monthly averages (datasets/gold-prices); everything else is from Yahoo Finance; the Fed rate is taken from the statements on federalreserve.gov.</p>
++        <p class="warnbox">This is history carried forward, not a prediction. A few similar moments mean a lot of uncertainty. Not financial advice.</p>
++      </div>
+     </div>
+@@ -144,13 +157,13 @@
+     <div class="card" id="kpi"></div>
+-    <h2>Тази седмица</h2>
+-    <div class="sub">Лентата показва обхвата на движението за денонощието: светлата част е 90% от случаите, тъмната — средните 50%, чертичката — медианата.</div>
++    <h2><span class="bg">Тази седмица</span><span class="en">This week</span></h2>
++    <div class="sub"><span class="bg">Лентата показва обхвата на движението за денонощието: светлата част е 90% от случаите, тъмната — средните 50%, чертичката — медианата.</span><span class="en">The bar shows how far the price moves in that day: the light part covers 90% of cases, the dark part the middle 50%, the tick is the median.</span></div>
+     <div id="upcoming"></div>
+-    <h2>Какво е потвърдено</h2>
+-    <div class="sub">Проверени са <span id="ntests"></span> връзки; показани са само тези, които остават след корекция за „случайно намерено“ (Benjamini–Hochberg).</div>
++    <h2><span class="bg">Какво е потвърдено</span><span class="en">What is confirmed</span></h2>
++    <div class="sub"><span class="bg">Проверени са <span class="ntests"></span> връзки; показани са само тези, които остават след корекция за „случайно намерено“ (Benjamini–Hochberg).</span><span class="en"><span class="ntests"></span> links were tested; only the ones that survive a correction for “found by chance” (Benjamini–Hochberg) are shown.</span></div>
+     <div class="card"><ul class="find" id="findings"></ul></div>
+-    <h2>Първият час след новината</h2>
+-    <div class="sub">Последните ~2 години. „Продължава“ = посоката от първия час остава и в следващите 6 часа.</div>
++    <h2><span class="bg">Първият час след новината</span><span class="en">The first hour after the news</span></h2>
++    <div class="sub"><span class="bg">Последните ~2 години. „Продължава“ = посоката от първия час остава и в следващите 6 часа.</span><span class="en">The last ~2 years. “Keeps going” = the direction of the first hour holds over the next 6 hours.</span></div>
+     <div class="card"><table id="intraday"></table></div>
+-    <h2>Връзки между пазарите</h2>
+-    <div class="sub">Корелация на дневните движения от 2018 г. Синьо = в противоположни посоки, червено = заедно.</div>
++    <h2><span class="bg">Връзки между пазарите</span><span class="en">How the markets move together</span></h2>
++    <div class="sub"><span class="bg">Корелация на дневните движения от 2018 г. Синьо = в противоположни посоки, червено = заедно.</span><span class="en">Correlation of daily moves since 2018. Blue = opposite directions, red = together.</span></div>
+     <div class="card"><table id="corr"></table></div>
+@@ -161,7 +174,14 @@
+ const $ = s => document.querySelector(s);
++let LANG = (() => { const q = new URLSearchParams(location.search).get('lang'); if (q === 'bg' || q === 'en') return q;
++  try { const v = localStorage.getItem('radar-lang'); if (v === 'bg' || v === 'en') return v; } catch (e) {}
++  return /^bg/i.test(navigator.language || '') ? 'bg' : 'en'; })();
++const tr = (bg, en) => LANG === 'en' ? en : bg;
++const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+ const NS = 'http://www.w3.org/2000/svg';
+-const fmt = (x, d = 0) => x == null ? '—' : Number(x).toLocaleString('bg-BG', {minimumFractionDigits: d, maximumFractionDigits: d});
++const fmt = (x, d = 0) => x == null ? '—' : Number(x).toLocaleString(LANG === 'en' ? 'en-US' : 'bg-BG', {minimumFractionDigits: d, maximumFractionDigits: d});
+ const sgn = (x, d = 1) => x == null ? '—' : (x > 0 ? '+' : '') + fmt(x, d);
+ const pc = (x, d = 0) => x == null ? '—' : `<span class="${x >= 0 ? 'pos' : 'neg'}">${sgn(x, d)}%</span>`;
+-const dmy = s => (s.length > 7 && !(s.slice(8, 10) === '01' && s < '2010')) ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : s.slice(5, 7) + '.' + s.slice(0, 4);
++const dmy = s => { const full = s.length > 7 && !(s.slice(8, 10) === '01' && s < '2010');
++  if (LANG === 'en') return (full ? +s.slice(8, 10) + ' ' : '') + MON[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4);
++  return full ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : s.slice(5, 7) + '.' + s.slice(0, 4); };
+ const PD = {btc: 0, gold: 0, spx: 0, eth: 0};
+@@ -181,3 +201,3 @@
+ }
+-const short = v => v >= 1e6 ? fmt(v / 1e6, v >= 1e7 ? 0 : 1) + ' млн' : v >= 1e4 ? fmt(v / 1e3, 0) + ' хил' : fmt(v, v < 10 ? 1 : 0);
++const short = v => v >= 1e6 ? fmt(v / 1e6, v >= 1e7 ? 0 : 1) + tr(' млн', 'M') : v >= 1e4 ? fmt(v / 1e3, 0) + tr(' хил', 'k') : fmt(v, v < 10 ? 1 : 0);
+ 
+@@ -239,3 +259,3 @@
+     el(svg, 'path', {d: 'M' + pts.map(p => `${X(p[0])},${Y(p[2])}`).join('L') + 'L' + pts.slice().reverse().map(p => `${X(p[0])},${Y(p[1])}`).join('L') + 'Z', fill: 'var(--band)'});
+-    for (const [k, col, lab] of [['opt', 'var(--opt)', 'оптимистичен'], ['mid', 'var(--mid)', 'среден'], ['pes', 'var(--pes)', 'песимистичен']]) {
++    for (const [k, col] of [['opt', 'var(--opt)'], ['mid', 'var(--mid)'], ['pes', 'var(--pes)']]) {
+       const p = [[today, A.last]].concat(corr.map(c => [c.d, c[k]]));
+@@ -253,3 +273,3 @@
+       const e = q[q.length - 1];
+-      labels.push({x: X(e[0]) + 6, y: Y(e[1]), col, text: 'като ' + p.from.slice(0, 4)});
++      labels.push({x: X(e[0]) + 6, y: Y(e[1]), col, text: tr('като ', 'like ') + p.from.slice(0, 4)});
+     });
+@@ -262,3 +282,3 @@
+       el(svg, 'path', {d: 'M' + q.map(r => `${X(r[0])},${Y(r[1])}`).join('L'), fill: 'none', stroke: 'var(--gold)', 'stroke-width': 3.5});
+-      const e = q[q.length - 1]; labels.push({x: X(e[0]) + 6, y: Y(e[1]), col: 'var(--gold)', text: 'като ' + hl.slice(0, 4)});
++      const e = q[q.length - 1]; labels.push({x: X(e[0]) + 6, y: Y(e[1]), col: 'var(--gold)', text: tr('като ', 'like ') + hl.slice(0, 4)});
+     }
+@@ -276,3 +296,3 @@
+   // halvings (bitcoin)
+-  if (asset === 'btc') for (const [d, lab] of [['2016-07-09', 'халвинг'], ['2020-05-11', 'халвинг'], ['2024-04-20', 'халвинг'], ['2028-04-15', 'халвинг?']]) {
++  if (asset === 'btc') for (const [d, lab] of [['2016-07-09', tr('халвинг', 'halving')], ['2020-05-11', tr('халвинг', 'halving')], ['2024-04-20', tr('халвинг', 'halving')], ['2028-04-15', tr('халвинг?', 'halving?')]]) {
+     if (t(d) < x0) continue;
+@@ -292,3 +312,3 @@
+   el(svg, 'circle', {cx: X(today), cy: Y(A.last), r: 7, fill: 'var(--gold)', stroke: 'var(--bg)', 'stroke-width': 2});
+-  el(svg, 'text', {x: X(today) - 8, y: Y(A.last) + 26, 'text-anchor': 'end', style: 'fill:var(--gold);font-weight:600'}, 'сега ' + short(A.last));
++  el(svg, 'text', {x: X(today) - 8, y: Y(A.last) + 26, 'text-anchor': 'end', style: 'fill:var(--gold);font-weight:600'}, tr('сега ', 'now ') + short(A.last));
+   // hover
+@@ -301,9 +321,9 @@
+     cross.setAttribute('x1', px); cross.setAttribute('x2', px); cross.setAttribute('visibility', 'visible');
+-    let html = `<b>${key.slice(5)}.${key.slice(0, 4)}</b><br>`;
++    let html = `<b>${dmy(key)}</b><br>`;
+     const h = A.history.find(p => p[0] === key);
+     const c = A.corridor.find(p => p.d === key);
+-    if (h) html += `средно за месеца: ${fmt(h[1])}`;
+-    else if (c && many) html += `оптимистичен: ${fmt(c.opt)}<br>среден: ${fmt(c.mid)}<br>песимистичен: ${fmt(c.pes)}<br><span class="sub">${c.n} аналога</span>`;
++    if (h) html += `${tr('средно за месеца', 'month average')}: ${fmt(h[1])}`;
++    else if (c && many) html += `${tr('оптимистичен', 'optimistic')}: ${fmt(c.opt)}<br>${tr('среден', 'middle')}: ${fmt(c.mid)}<br>${tr('песимистичен', 'pessimistic')}: ${fmt(c.pes)}<br><span class="sub">${c.n} ${tr('подобни момента', 'similar moments')}</span>`;
+     else if (!many) { const ps = A.paths.map(p => [p.from.slice(0, 4), (p.path.find(q => q[0] === key) || [])[1]]).filter(q => q[1]);
+-      html += ps.length ? ps.map(q => `като ${q[0]}: ${fmt(q[1])}`).join('<br>') : 'няма аналог за тази дата'; }
++      html += ps.length ? ps.map(q => `${tr('като', 'like')} ${q[0]}: ${fmt(q[1])}`).join('<br>') : tr('няма подобен момент за тази дата', 'no similar moment for this date'); }
+     showTip(ev.clientX, ev.clientY, html);
+@@ -315,6 +335,6 @@
+   hit.addEventListener('mouseleave', () => { hideTip(); cross.setAttribute('visibility', 'hidden'); });
+-  $('#mainLegend').innerHTML = `<span><span class="sw" style="background:var(--hist)"></span>история (месечно средно)</span>` +
+-    (many ? `<span><span class="swd" style="border-color:var(--opt)"></span>оптимистичен (75%)</span><span><span class="swd" style="border-color:var(--mid)"></span>среден</span><span><span class="swd" style="border-color:var(--pes)"></span>песимистичен (25%)</span><span><span class="sw" style="background:var(--band);height:8px"></span>90% от аналозите</span>`
+-          : A.paths.map((p, i) => `<span><span class="swd" style="border-color:${['var(--opt)', 'var(--pes)', 'var(--c3)'][i % 3]}"></span>ако се повтори ${p.from.slice(0, 4)}</span>`).join('') + (A.depthLevels.length ? `<span><span class="swd" style="border-color:#f08a8a"></span>дъно като в минал цикъл</span>` : '')) +
+-    `<span style="color:#57d36a">● дъно</span><span style="color:#f08a8a">● връх</span><span><span class="sw" style="background:var(--up);height:8px"></span>ръст</span><span><span class="sw" style="background:var(--down);height:8px"></span>спад</span>`;
++  $('#mainLegend').innerHTML = `<span><span class="sw" style="background:var(--hist)"></span>${tr('история (месечно средно)', 'history (monthly average)')}</span>` +
++    (many ? `<span><span class="swd" style="border-color:var(--opt)"></span>${tr('оптимистичен', 'optimistic')} (75%)</span><span><span class="swd" style="border-color:var(--mid)"></span>${tr('среден', 'middle')}</span><span><span class="swd" style="border-color:var(--pes)"></span>${tr('песимистичен', 'pessimistic')} (25%)</span><span><span class="sw" style="background:var(--band);height:8px"></span>${tr('90% от подобните моменти', '90% of similar moments')}</span>`
++          : A.paths.map((p, i) => `<span><span class="swd" style="border-color:${['var(--opt)', 'var(--pes)', 'var(--c3)'][i % 3]}"></span>${tr('ако се повтори', 'if it repeats')} ${p.from.slice(0, 4)}</span>`).join('') + (A.depthLevels.length ? `<span><span class="swd" style="border-color:#f08a8a"></span>${tr('дъно като в минала вълна', 'bottom like a past wave')}</span>` : '')) +
++    `<span style="color:#57d36a">● ${tr('дъно', 'bottom')}</span><span style="color:#f08a8a">● ${tr('връх', 'top')}</span><span><span class="sw" style="background:var(--up);height:8px"></span>${tr('ръст', 'rise')}</span><span><span class="sw" style="background:var(--down);height:8px"></span>${tr('спад', 'fall')}</span>`;
+   drawFed(x0, x1, L, R);
+@@ -336,4 +356,4 @@
+     el(svg, 'circle', {cx: X(t(m.d)), cy: Y(r ? r[1] : 0), r: 4.5, fill: m.k === 'hike' ? 'var(--text)' : 'var(--c1)', stroke: 'var(--card)', 'stroke-width': 1.5}); }
+-  el(svg, 'text', {x: W - R + 6, y: T + 16, style: 'fill:var(--gold);font-size:14px'}, '9.12: ~95%');
+-  el(svg, 'text', {x: W - R + 6, y: T + 34, style: 'fill:var(--gold);font-size:14px'}, 'за +0.25%');
++  el(svg, 'text', {x: W - R + 6, y: T + 16, style: 'fill:var(--gold);font-size:14px'}, tr('9.12: ~95%', '9 Dec: ~95%'));
++  el(svg, 'text', {x: W - R + 6, y: T + 34, style: 'fill:var(--gold);font-size:14px'}, tr('за +0.25%', 'for +0.25%'));
+ }
+@@ -355,5 +375,5 @@
+   $('#nowPrice').textContent = fmt(A.last, PD[asset]);
+-  const word = open && open.provisional ? (open.kind === 'up' ? ' от вероятното дъно' : ' от вероятния връх') : ' от';
+-  $('#nowPill').innerHTML = open ? `<span class="pill ${open.kind}">${open.kind === 'up' ? '▲ ръст' : '▼ спад'}${word} ${dmy(open.from)} (${sgn(open.chg, 0)}%)</span>` : '';
+-  $('#nowSide').innerHTML = `от върха <b>${fmt(N.peak, PD[asset])}</b> (${dmy(N.peak_date)})<br><b class="neg">${sgn(N.dd, 1)}%</b> за ${fmt(N.since_months, 0)} мес.`;
++  const word = open && open.provisional ? (open.kind === 'up' ? tr(' от вероятното дъно', ' since the likely bottom') : tr(' от вероятния връх', ' since the likely top')) : tr(' от', ' since');
++  $('#nowPill').innerHTML = open ? `<span class="pill ${open.kind}">${open.kind === 'up' ? tr('▲ ръст', '▲ rising') : tr('▼ спад', '▼ falling')}${word} ${dmy(open.from)} (${sgn(open.chg, 0)}%)</span>` : '';
++  $('#nowSide').innerHTML = `${tr('от върха', 'from the top')} <b>${fmt(N.peak, PD[asset])}</b> (${dmy(N.peak_date)})<br><b class="neg">${sgn(N.dd, 1)}%</b> ${tr('за', 'in')} ${fmt(N.since_months, 0)} ${tr('мес.', 'months')}`;
+ }
