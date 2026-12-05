@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RADAR — цикли, сценарии и реакции на пазарите</title>
+<title>RADAR</title>
 <style>
   :root {
     color-scheme: dark;
@@ -73,16 +73,21 @@
   .calc { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .calc input { flex: 1 1 140px; font: inherit; font-size: 18px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: #0f1216; color: var(--text); }
   .hint { color: var(--gold); font-size: 14px; }
+  html[lang=bg] .en, html[lang=en] .bg { display: none; }
+  .langs { display: flex; justify-content: flex-end; gap: 6px; }
+  .langs button { background: var(--card); color: var(--text2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 14px; cursor: pointer; }
+  .langs button.on { color: var(--gold); border-color: var(--gold); }
   .cyc { padding: 10px 6px; border-top: 1px solid var(--line); font-size: 16px; } .cyc.click { cursor: pointer; } .cyc.sel { background: rgba(217,180,90,.12); } .cyc.cur { color: var(--gold); } .cyc.cur .sub { color: var(--text2); }
 </style>
 </head>
 <body>
 <main>
+  <div class="langs"><button data-l="bg">БГ</button><button data-l="en">EN</button></div>
   <div class="brand">R A D A R</div>
-  <h1>Пазарни цикли и сценарии</h1>
-  <div class="lead">Биткойн · Етериум · Злато · S&amp;P 500 · история и коридор до 2030 · <span id="gen"></span></div>
+  <h1><span class="bg">Пазарни цикли и сценарии</span><span class="en">Market cycles and scenarios</span></h1>
+  <div class="lead"><span class="bg">Биткойн · Етериум · Злато · S&amp;P 500 · история и възможен път до 2030</span><span class="en">Bitcoin · Ethereum · Gold · S&amp;P 500 · history and a possible path to 2030</span> · <span id="gen"></span></div>
 
-  <div class="tabs"><button id="t-scale" class="on">📈 Скала</button><button id="t-week">🗓 Тази седмица</button></div>
+  <div class="tabs"><button id="t-scale" class="on">📈 <span class="bg">Скала</span><span class="en">Scale</span></button><button id="t-week">🗓 <span class="bg">Тази седмица</span><span class="en">This week</span></button></div>
 
   <section id="scale">
     <div class="chips" id="chips"></div>
@@ -95,35 +100,35 @@
     </div>
 
     <div class="card">
-      <div class="chips" style="margin:0 0 6px"><button id="r-2010" class="on">2010–2030</button><button id="r-all">цялата история</button></div>
-      <svg id="main" viewBox="0 0 700 400" role="img" aria-label="Цена, фази и сценарии"></svg>
+      <div class="chips" style="margin:0 0 6px"><button id="r-2010" class="on">2010–2030</button><button id="r-all"><span class="bg">цялата история</span><span class="en">full history</span></button></div>
+      <svg id="main" viewBox="0 0 700 400" role="img"></svg>
       <div class="legend" id="mainLegend"></div>
-      <svg id="fed" viewBox="0 0 700 160" role="img" aria-label="Лихва на Fed"></svg>
-      <div class="legend"><span><span class="sw" style="background:var(--gold)"></span>лихва на Fed (горна граница)</span><span>● повишение</span><span style="color:var(--c1)">● понижение</span><span><span class="sw" style="background:#555;height:8px"></span>shutdown</span></div>
+      <svg id="fed" viewBox="0 0 700 160" role="img"></svg>
+      <div class="legend"><span><span class="sw" style="background:var(--gold)"></span><span class="bg">лихва на Fed (горна граница)</span><span class="en">Fed interest rate (upper bound)</span></span><span>● <span class="bg">повишение</span><span class="en">hike</span></span><span style="color:var(--c1)">● <span class="bg">понижение</span><span class="en">cut</span></span><span><span class="sw" style="background:#555;height:8px"></span><span class="bg">shutdown</span><span class="en">government shutdown</span></span></div>
     </div>
 
     <div class="card">
-      <h3>Ами ако цената стане…</h3>
-      <div class="calc"><input id="target" type="number" inputmode="decimal" placeholder="въведи цена"><span class="hint">ще се появи като линия на графиката</span></div>
+      <h3><span class="bg">Ами ако цената стане…</span><span class="en">What if the price reaches…</span></h3>
+      <div class="calc"><input id="target" type="number" inputmode="decimal"><span class="hint"><span class="bg">ще се появи като линия на графиката</span><span class="en">it will show up as a line on the chart</span></span></div>
       <div id="calcOut" class="sub" style="margin-top:8px"></div>
     </div>
 
-    <h2>Къде сме: предишни вълни и сегашната</h2>
+    <h2><span class="bg">Къде сме: предишни вълни и сегашната</span><span class="en">Where we are: past waves and the current one</span></h2>
     <div class="card" id="cycleCard"></div>
 
-    <h2>Модели и сценарии за 12 месеца</h2>
+    <h2><span class="bg">Модели и сценарии за 12 месеца</span><span class="en">Patterns and scenarios for 12 months</span></h2>
     <div class="card" id="storyCard"></div>
 
-    <h2>Циклите един върху друг</h2>
-    <div class="sub">Всеки цикъл започва от своя връх (= 1). Вижда се докъде е стигнал сегашният спрямо миналите на същия месец.</div>
-    <div class="card"><svg id="overlay" viewBox="0 0 700 320" role="img" aria-label="Цикли от върха"></svg><div class="legend" id="ovLegend"></div></div>
+    <h2><span class="bg">Вълните една върху друга</span><span class="en">The waves on top of each other</span></h2>
+    <div class="sub"><span class="bg">Всяка вълна започва от своя връх (= 1). Вижда се докъде е стигнала сегашната спрямо миналите на същия месец.</span><span class="en">Each wave starts at its own top (= 1), so you can see how far the current one has gone compared with past waves at the same month.</span></div>
+    <div class="card"><svg id="overlay" viewBox="0 0 700 320" role="img"></svg><div class="legend" id="ovLegend"></div></div>
 
-    <h2>Подобни моменти в миналото</h2>
+    <h2><span class="bg">Подобни моменти в миналото</span><span class="en">Similar moments in the past</span></h2>
     <div class="sub" id="anSub"></div>
-    <div class="hint">Докосни ред, за да видиш този път на графиката горе.</div>
+    <div class="hint"><span class="bg">Докосни ред, за да видиш този път на графиката горе.</span><span class="en">Tap a row to see that path on the chart above.</span></div>
     <div class="card"><table id="anTable"></table></div>
 
-    <h2>Година по година</h2>
+    <h2><span class="bg">Година по година</span><span class="en">Year by year</span></h2>
     <div class="card yearbox">
       <div class="now"><div class="yr" id="yr"></div><div class="side" id="yrSide"></div></div>
       <input type="range" id="slider" min="2010" max="2030" step="1">
@@ -131,39 +136,54 @@
       <div id="yrBody" style="margin-top:10px"></div>
     </div>
 
-    <h2>Как е сметнато</h2>
+    <h2><span class="bg">Как е сметнато</span><span class="en">How it is calculated</span></h2>
     <div class="card note" style="margin:0">
-      <p>Фазите (ръст/спад) са от дневните цени: нов връх или дъно се отбелязва, когато обратното движение стигне 65% за биткойн, 25% за златото и 20% за S&amp;P 500. Графиката показва месечни средни.</p>
-      <p>Коридорът напред идва от „подобни моменти“: дни в миналото със същия спад от върха на подобно разстояние от него. Пътят след всеки такъв момент се пренася върху днешната цена. Старите движения се смаляват или увеличават според това колко е нервен пазарът днес спрямо тогава. За биткойн се ползват само моменти след 2017 г.: по-ранните ръстове са от много малък пазар и не могат да се повторят.</p>
-      <p>Когато аналозите са под 5, се показва всеки поотделно, не процентили. Злато преди 2010 г. е по месечни средни (datasets/gold-prices), останалото — Yahoo Finance; лихвата на Fed — от изявленията на federalreserve.gov.</p>
-      <p class="warnbox">Това е история, пренесена напред, а не предсказание. Няколко аналога означават голяма несигурност. Не е финансов съвет.</p>
+      <div class="bg">
+        <p>Вълните (ръст/спад) са от дневните цени: нов връх или дъно се отбелязва, когато обратното движение стигне 65% за биткойн и етериум, 25% за златото и 20% за S&amp;P 500. Графиката показва месечни средни.</p>
+        <p>Пътят напред идва от „подобни моменти“: дни в миналото със същия спад от върха на подобно разстояние от него. Пътят след всеки такъв момент се пренася върху днешната цена. Старите движения се смаляват или увеличават според това колко е нервен пазарът днес спрямо тогава. За биткойн се ползват само моменти след 2017 г.: по-ранните ръстове са от много малък пазар и не могат да се повторят.</p>
+        <p>Когато подобните моменти са под 5, се показва всеки поотделно, не процентили. Злато преди 2010 г. е по месечни средни (datasets/gold-prices), останалото — Yahoo Finance; лихвата на Fed — от изявленията на federalreserve.gov.</p>
+        <p class="warnbox">Това е история, пренесена напред, а не предсказание. Няколко подобни момента означават голяма несигурност. Не е финансов съвет.</p>
+      </div>
+      <div class="en">
+        <p>The waves (rise/fall) come from daily prices: a new top or bottom is marked when the move back reaches 65% for bitcoin and ethereum, 25% for gold and 20% for the S&amp;P 500. The chart shows monthly averages.</p>
+        <p>The path ahead comes from “similar moments”: days in the past with the same fall from the top at a similar distance from it. What happened after each such moment is carried over to today's price. Old moves are shrunk or stretched by how nervous the market is today compared with then. For bitcoin only moments after 2017 are used: earlier rises came from a very small market and cannot repeat.</p>
+        <p>When there are fewer than 5 similar moments, each one is shown on its own instead of percentiles. Gold before 2010 is monthly averages (datasets/gold-prices); everything else is from Yahoo Finance; the Fed rate is taken from the statements on federalreserve.gov.</p>
+        <p class="warnbox">This is history carried forward, not a prediction. A few similar moments mean a lot of uncertainty. Not financial advice.</p>
+      </div>
     </div>
   </section>
 
   <section id="week" class="hidden">
     <div class="card" id="kpi"></div>
-    <h2>Тази седмица</h2>
-    <div class="sub">Лентата показва обхвата на движението за денонощието: светлата част е 90% от случаите, тъмната — средните 50%, чертичката — медианата.</div>
+    <h2><span class="bg">Тази седмица</span><span class="en">This week</span></h2>
+    <div class="sub"><span class="bg">Лентата показва обхвата на движението за денонощието: светлата част е 90% от случаите, тъмната — средните 50%, чертичката — медианата.</span><span class="en">The bar shows how far the price moves in that day: the light part covers 90% of cases, the dark part the middle 50%, the tick is the median.</span></div>
     <div id="upcoming"></div>
-    <h2>Какво е потвърдено</h2>
-    <div class="sub">Проверени са <span id="ntests"></span> връзки; показани са само тези, които остават след корекция за „случайно намерено“ (Benjamini–Hochberg).</div>
+    <h2><span class="bg">Какво е потвърдено</span><span class="en">What is confirmed</span></h2>
+    <div class="sub"><span class="bg">Проверени са <span class="ntests"></span> връзки; показани са само тези, които остават след корекция за „случайно намерено“ (Benjamini–Hochberg).</span><span class="en"><span class="ntests"></span> links were tested; only the ones that survive a correction for “found by chance” (Benjamini–Hochberg) are shown.</span></div>
     <div class="card"><ul class="find" id="findings"></ul></div>
-    <h2>Първият час след новината</h2>
-    <div class="sub">Последните ~2 години. „Продължава“ = посоката от първия час остава и в следващите 6 часа.</div>
+    <h2><span class="bg">Първият час след новината</span><span class="en">The first hour after the news</span></h2>
+    <div class="sub"><span class="bg">Последните ~2 години. „Продължава“ = посоката от първия час остава и в следващите 6 часа.</span><span class="en">The last ~2 years. “Keeps going” = the direction of the first hour holds over the next 6 hours.</span></div>
     <div class="card"><table id="intraday"></table></div>
-    <h2>Връзки между пазарите</h2>
-    <div class="sub">Корелация на дневните движения от 2018 г. Синьо = в противоположни посоки, червено = заедно.</div>
+    <h2><span class="bg">Връзки между пазарите</span><span class="en">How the markets move together</span></h2>
+    <div class="sub"><span class="bg">Корелация на дневните движения от 2018 г. Синьо = в противоположни посоки, червено = заедно.</span><span class="en">Correlation of daily moves since 2018. Blue = opposite directions, red = together.</span></div>
     <div class="card"><table id="corr"></table></div>
   </section>
 </main>
 <div id="tip"></div>
 <script>
 const $ = s => document.querySelector(s);
+let LANG = (() => { const q = new URLSearchParams(location.search).get('lang'); if (q === 'bg' || q === 'en') return q;
+  try { const v = localStorage.getItem('radar-lang'); if (v === 'bg' || v === 'en') return v; } catch (e) {}
+  return /^bg/i.test(navigator.language || '') ? 'bg' : 'en'; })();
+const tr = (bg, en) => LANG === 'en' ? en : bg;
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const NS = 'http://www.w3.org/2000/svg';
-const fmt = (x, d = 0) => x == null ? '—' : Number(x).toLocaleString('bg-BG', {minimumFractionDigits: d, maximumFractionDigits: d});
+const fmt = (x, d = 0) => x == null ? '—' : Number(x).toLocaleString(LANG === 'en' ? 'en-US' : 'bg-BG', {minimumFractionDigits: d, maximumFractionDigits: d});
 const sgn = (x, d = 1) => x == null ? '—' : (x > 0 ? '+' : '') + fmt(x, d);
 const pc = (x, d = 0) => x == null ? '—' : `<span class="${x >= 0 ? 'pos' : 'neg'}">${sgn(x, d)}%</span>`;
-const dmy = s => (s.length > 7 && !(s.slice(8, 10) === '01' && s < '2010')) ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : s.slice(5, 7) + '.' + s.slice(0, 4);
+const dmy = s => { const full = s.length > 7 && !(s.slice(8, 10) === '01' && s < '2010');
+  if (LANG === 'en') return (full ? +s.slice(8, 10) + ' ' : '') + MON[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4);
+  return full ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : s.slice(5, 7) + '.' + s.slice(0, 4); };
 const PD = {btc: 0, gold: 0, spx: 0, eth: 0};
 const tip = $('#tip');
 function showTip(x, y, html) { tip.innerHTML = html; tip.style.display = 'block';
@@ -179,7 +199,7 @@ function niceLogTicks(lo, hi) {
     for (const m of [1, 2, 5]) { const v = m * 10 ** e; if (v >= lo && v <= hi) out.push(v); }
   return out.length > 7 ? out.filter((v, i) => /^1|^5/.test(String(v)) ) : out;
 }
-const short = v => v >= 1e6 ? fmt(v / 1e6, v >= 1e7 ? 0 : 1) + ' млн' : v >= 1e4 ? fmt(v / 1e3, 0) + ' хил' : fmt(v, v < 10 ? 1 : 0);
+const short = v => v >= 1e6 ? fmt(v / 1e6, v >= 1e7 ? 0 : 1) + tr(' млн', 'M') : v >= 1e4 ? fmt(v / 1e3, 0) + tr(' хил', 'k') : fmt(v, v < 10 ? 1 : 0);
 
 function el(svg, tag, attrs, text) {
   const e = document.createElementNS(NS, tag);
@@ -237,7 +257,7 @@ function drawMain() {
   if (many && corr.length) {
     const pts = [[today, A.last, A.last]].concat(corr.map(c => [c.d, c.lo, c.hi]));
     el(svg, 'path', {d: 'M' + pts.map(p => `${X(p[0])},${Y(p[2])}`).join('L') + 'L' + pts.slice().reverse().map(p => `${X(p[0])},${Y(p[1])}`).join('L') + 'Z', fill: 'var(--band)'});
-    for (const [k, col, lab] of [['opt', 'var(--opt)', 'оптимистичен'], ['mid', 'var(--mid)', 'среден'], ['pes', 'var(--pes)', 'песимистичен']]) {
+    for (const [k, col] of [['opt', 'var(--opt)'], ['mid', 'var(--mid)'], ['pes', 'var(--pes)']]) {
       const p = [[today, A.last]].concat(corr.map(c => [c.d, c[k]]));
       el(svg, 'path', {d: 'M' + p.map(q => `${X(q[0])},${Y(q[1])}`).join('L'), fill: 'none', stroke: col, 'stroke-width': 2.5, 'stroke-dasharray': '7 5'});
       const e = p[p.length - 1]; labels.push({x: X(e[0]) + 6, y: Y(e[1]), col, text: short(e[1])});
@@ -251,7 +271,7 @@ function drawMain() {
       const on = !hl || hl === p.from;
       el(svg, 'path', {d: 'M' + q.map(r => `${X(r[0])},${Y(r[1])}`).join('L'), fill: 'none', stroke: col, 'stroke-width': hl === p.from ? 4 : 2.5, 'stroke-dasharray': '7 5', opacity: on ? 1 : 0.25});
       const e = q[q.length - 1];
-      labels.push({x: X(e[0]) + 6, y: Y(e[1]), col, text: 'като ' + p.from.slice(0, 4)});
+      labels.push({x: X(e[0]) + 6, y: Y(e[1]), col, text: tr('като ', 'like ') + p.from.slice(0, 4)});
     });
   }
   // the analog picked in the table, also when the corridor is drawn as percentiles
@@ -260,7 +280,7 @@ function drawMain() {
     if (p && p.path.length) {
       const q = [[today, A.last]].concat(p.path);
       el(svg, 'path', {d: 'M' + q.map(r => `${X(r[0])},${Y(r[1])}`).join('L'), fill: 'none', stroke: 'var(--gold)', 'stroke-width': 3.5});
-      const e = q[q.length - 1]; labels.push({x: X(e[0]) + 6, y: Y(e[1]), col: 'var(--gold)', text: 'като ' + hl.slice(0, 4)});
+      const e = q[q.length - 1]; labels.push({x: X(e[0]) + 6, y: Y(e[1]), col: 'var(--gold)', text: tr('като ', 'like ') + hl.slice(0, 4)});
     }
   }
   if (target && target > lo && target < hi) {
@@ -274,7 +294,7 @@ function drawMain() {
   });
   placeLabels(svg, labels, T + 6, H - B - 4);
   // halvings (bitcoin)
-  if (asset === 'btc') for (const [d, lab] of [['2016-07-09', 'халвинг'], ['2020-05-11', 'халвинг'], ['2024-04-20', 'халвинг'], ['2028-04-15', 'халвинг?']]) {
+  if (asset === 'btc') for (const [d, lab] of [['2016-07-09', tr('халвинг', 'halving')], ['2020-05-11', tr('халвинг', 'halving')], ['2024-04-20', tr('халвинг', 'halving')], ['2028-04-15', tr('халвинг?', 'halving?')]]) {
     if (t(d) < x0) continue;
     el(svg, 'path', {d: `M${X(d)},${H - B - 1}l-5,-8h10z`, fill: 'var(--gold)'});
     el(svg, 'text', {x: X(d), y: H - B - 10, 'text-anchor': 'middle', style: 'fill:var(--gold);font-size:13px'}, lab);
@@ -290,7 +310,7 @@ function drawMain() {
   // now
   el(svg, 'line', {x1: X(today), x2: X(today), y1: T, y2: H - B, stroke: 'var(--gold)', 'stroke-dasharray': '3 3'});
   el(svg, 'circle', {cx: X(today), cy: Y(A.last), r: 7, fill: 'var(--gold)', stroke: 'var(--bg)', 'stroke-width': 2});
-  el(svg, 'text', {x: X(today) - 8, y: Y(A.last) + 26, 'text-anchor': 'end', style: 'fill:var(--gold);font-weight:600'}, 'сега ' + short(A.last));
+  el(svg, 'text', {x: X(today) - 8, y: Y(A.last) + 26, 'text-anchor': 'end', style: 'fill:var(--gold);font-weight:600'}, tr('сега ', 'now ') + short(A.last));
   // hover
   const hit = el(svg, 'rect', {x: L, y: T, width: W - L - R, height: H - T - B, fill: 'transparent'});
   const cross = el(svg, 'line', {x1: 0, x2: 0, y1: T, y2: H - B, stroke: '#888', 'stroke-width': 1, visibility: 'hidden'});
@@ -299,13 +319,13 @@ function drawMain() {
     const tm = x0 + (px - L) / (W - L - R) * (x1 - x0), dt = new Date(tm);
     const key = dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0');
     cross.setAttribute('x1', px); cross.setAttribute('x2', px); cross.setAttribute('visibility', 'visible');
-    let html = `<b>${key.slice(5)}.${key.slice(0, 4)}</b><br>`;
+    let html = `<b>${dmy(key)}</b><br>`;
     const h = A.history.find(p => p[0] === key);
     const c = A.corridor.find(p => p.d === key);
-    if (h) html += `средно за месеца: ${fmt(h[1])}`;
-    else if (c && many) html += `оптимистичен: ${fmt(c.opt)}<br>среден: ${fmt(c.mid)}<br>песимистичен: ${fmt(c.pes)}<br><span class="sub">${c.n} аналога</span>`;
+    if (h) html += `${tr('средно за месеца', 'month average')}: ${fmt(h[1])}`;
+    else if (c && many) html += `${tr('оптимистичен', 'optimistic')}: ${fmt(c.opt)}<br>${tr('среден', 'middle')}: ${fmt(c.mid)}<br>${tr('песимистичен', 'pessimistic')}: ${fmt(c.pes)}<br><span class="sub">${c.n} ${tr('подобни момента', 'similar moments')}</span>`;
     else if (!many) { const ps = A.paths.map(p => [p.from.slice(0, 4), (p.path.find(q => q[0] === key) || [])[1]]).filter(q => q[1]);
-      html += ps.length ? ps.map(q => `като ${q[0]}: ${fmt(q[1])}`).join('<br>') : 'няма аналог за тази дата'; }
+      html += ps.length ? ps.map(q => `${tr('като', 'like')} ${q[0]}: ${fmt(q[1])}`).join('<br>') : tr('няма подобен момент за тази дата', 'no similar moment for this date'); }
     showTip(ev.clientX, ev.clientY, html);
   };
   hit.addEventListener('mousemove', onMove);
@@ -313,10 +333,10 @@ function drawMain() {
     const yy = new Date(x0 + (px - L) / (W - L - R) * (x1 - x0)).getUTCFullYear();
     if (yy >= 2010 && yy <= 2030) { slider.value = yy; drawYear(yy); } });
   hit.addEventListener('mouseleave', () => { hideTip(); cross.setAttribute('visibility', 'hidden'); });
-  $('#mainLegend').innerHTML = `<span><span class="sw" style="background:var(--hist)"></span>история (месечно средно)</span>` +
-    (many ? `<span><span class="swd" style="border-color:var(--opt)"></span>оптимистичен (75%)</span><span><span class="swd" style="border-color:var(--mid)"></span>среден</span><span><span class="swd" style="border-color:var(--pes)"></span>песимистичен (25%)</span><span><span class="sw" style="background:var(--band);height:8px"></span>90% от аналозите</span>`
-          : A.paths.map((p, i) => `<span><span class="swd" style="border-color:${['var(--opt)', 'var(--pes)', 'var(--c3)'][i % 3]}"></span>ако се повтори ${p.from.slice(0, 4)}</span>`).join('') + (A.depthLevels.length ? `<span><span class="swd" style="border-color:#f08a8a"></span>дъно като в минал цикъл</span>` : '')) +
-    `<span style="color:#57d36a">● дъно</span><span style="color:#f08a8a">● връх</span><span><span class="sw" style="background:var(--up);height:8px"></span>ръст</span><span><span class="sw" style="background:var(--down);height:8px"></span>спад</span>`;
+  $('#mainLegend').innerHTML = `<span><span class="sw" style="background:var(--hist)"></span>${tr('история (месечно средно)', 'history (monthly average)')}</span>` +
+    (many ? `<span><span class="swd" style="border-color:var(--opt)"></span>${tr('оптимистичен', 'optimistic')} (75%)</span><span><span class="swd" style="border-color:var(--mid)"></span>${tr('среден', 'middle')}</span><span><span class="swd" style="border-color:var(--pes)"></span>${tr('песимистичен', 'pessimistic')} (25%)</span><span><span class="sw" style="background:var(--band);height:8px"></span>${tr('90% от подобните моменти', '90% of similar moments')}</span>`
+          : A.paths.map((p, i) => `<span><span class="swd" style="border-color:${['var(--opt)', 'var(--pes)', 'var(--c3)'][i % 3]}"></span>${tr('ако се повтори', 'if it repeats')} ${p.from.slice(0, 4)}</span>`).join('') + (A.depthLevels.length ? `<span><span class="swd" style="border-color:#f08a8a"></span>${tr('дъно като в минала вълна', 'bottom like a past wave')}</span>` : '')) +
+    `<span style="color:#57d36a">● ${tr('дъно', 'bottom')}</span><span style="color:#f08a8a">● ${tr('връх', 'top')}</span><span><span class="sw" style="background:var(--up);height:8px"></span>${tr('ръст', 'rise')}</span><span><span class="sw" style="background:var(--down);height:8px"></span>${tr('спад', 'fall')}</span>`;
   drawFed(x0, x1, L, R);
 }
 
@@ -334,8 +354,8 @@ function drawFed(x0, x1, L, R) {
   }
   for (const m of SC.fed_moves) { if (t(m.d) < x0) continue; const r = SC.fed_rate.find(p => p[0] === m.d.slice(0, 7));
     el(svg, 'circle', {cx: X(t(m.d)), cy: Y(r ? r[1] : 0), r: 4.5, fill: m.k === 'hike' ? 'var(--text)' : 'var(--c1)', stroke: 'var(--card)', 'stroke-width': 1.5}); }
-  el(svg, 'text', {x: W - R + 6, y: T + 16, style: 'fill:var(--gold);font-size:14px'}, '9.12: ~95%');
-  el(svg, 'text', {x: W - R + 6, y: T + 34, style: 'fill:var(--gold);font-size:14px'}, 'за +0.25%');
+  el(svg, 'text', {x: W - R + 6, y: T + 16, style: 'fill:var(--gold);font-size:14px'}, tr('9.12: ~95%', '9 Dec: ~95%'));
+  el(svg, 'text', {x: W - R + 6, y: T + 34, style: 'fill:var(--gold);font-size:14px'}, tr('за +0.25%', 'for +0.25%'));
 }
 
 function cyclePath(A) {
@@ -353,32 +373,38 @@ function drawNow() {
   const A = SC.assets[asset], N = A.now, open = A.phases[A.phases.length - 1];
   $('#nowLabel').textContent = `${A.label} · ${dmy(A.last_date)}`;
   $('#nowPrice').textContent = fmt(A.last, PD[asset]);
-  const word = open && open.provisional ? (open.kind === 'up' ? ' от вероятното дъно' : ' от вероятния връх') : ' от';
-  $('#nowPill').innerHTML = open ? `<span class="pill ${open.kind}">${open.kind === 'up' ? '▲ ръст' : '▼ спад'}${word} ${dmy(open.from)} (${sgn(open.chg, 0)}%)</span>` : '';
-  $('#nowSide').innerHTML = `от върха <b>${fmt(N.peak, PD[asset])}</b> (${dmy(N.peak_date)})<br><b class="neg">${sgn(N.dd, 1)}%</b> за ${fmt(N.since_months, 0)} мес.`;
+  const word = open && open.provisional ? (open.kind === 'up' ? tr(' от вероятното дъно', ' since the likely bottom') : tr(' от вероятния връх', ' since the likely top')) : tr(' от', ' since');
+  $('#nowPill').innerHTML = open ? `<span class="pill ${open.kind}">${open.kind === 'up' ? tr('▲ ръст', '▲ rising') : tr('▼ спад', '▼ falling')}${word} ${dmy(open.from)} (${sgn(open.chg, 0)}%)</span>` : '';
+  $('#nowSide').innerHTML = `${tr('от върха', 'from the top')} <b>${fmt(N.peak, PD[asset])}</b> (${dmy(N.peak_date)})<br><b class="neg">${sgn(N.dd, 1)}%</b> ${tr('за', 'in')} ${fmt(N.since_months, 0)} ${tr('мес.', 'months')}`;
 }
 
 function drawCycleCard() {
   const A = SC.assets[asset], N = A.now, open = A.phases[A.phases.length - 1], C = A.past_cycles;
   let h = '';
   if (C.length) {
-    h += `<p class="sub">Цената не върви направо, а на вълни: качва се до „връх“, после пада до „дъно“, после пак расте. Ето предишните вълни и сегашната.</p>`;
-    h += C.slice(-6).map(c => `<div class="cyc click${hlCycle === c.top ? ' sel' : ''}" data-top="${c.top}"><b>Вълна с връх ${dmy(c.top)}</b><div>Върхът беше <b>${fmt(c.top_v)}</b>. След това цената падна до <b>${fmt(c.bottom_v)}</b> (${pc(c.depth)}) за ${fmt(c.months_down, 0)} месеца.</div><div class="sub">${c.months_to_new_high == null ? 'Още не е стигала отново до този връх.' : 'Отново до върха се върна ' + fmt(c.months_to_new_high, 0) + ' месеца след него.'}</div></div>`).join('');
-    h += `<div class="cyc cur"><b>Сега — вълната с връх ${dmy(N.peak_date)}</b><div>Върхът беше <b>${fmt(N.peak)}</b>. Днес (${dmy(A.last_date)}) цената е <b>${fmt(A.last)}</b> — вече ${pc(N.dd, 0)} от върха, за ${fmt(N.since_months, 0)} месеца.</div><div class="sub">Дали това е дъното — още не се знае.</div></div>
-      <div class="hint">Докосни минала вълна, за да я видиш в графиката по-долу.</div>`;
+    h += `<p class="sub">${tr('Цената не върви направо, а на вълни: качва се до „връх“, после пада до „дъно“, после пак расте. Ето предишните вълни и сегашната.', 'The price does not move in a straight line but in waves: it climbs to a “top”, falls to a “bottom”, then rises again. Here are the past waves and the current one.')}</p>`;
+    h += C.slice(-6).map(c => `<div class="cyc click${hlCycle === c.top ? ' sel' : ''}" data-top="${c.top}"><b>${tr('Вълна с връх', 'Wave with the top on')} ${dmy(c.top)}</b><div>${tr('Върхът беше', 'The top was')} <b>${fmt(c.top_v)}</b>. ${tr('След това цената падна до', 'Then the price fell to')} <b>${fmt(c.bottom_v)}</b> (${pc(c.depth)}) ${tr('за', 'in')} ${fmt(c.months_down, 0)} ${tr('месеца', 'months')}.</div><div class="sub">${c.months_to_new_high == null ? tr('Още не е стигала отново до този връх.', 'It has not reached that top again yet.') : tr('Отново до върха се върна ', 'It got back to the top ') + fmt(c.months_to_new_high, 0) + tr(' месеца след него.', ' months later.')}</div></div>`).join('');
+    h += `<div class="cyc cur"><b>${tr('Сега — вълната с връх', 'Now: the wave with the top on')} ${dmy(N.peak_date)}</b><div>${tr('Върхът беше', 'The top was')} <b>${fmt(N.peak)}</b>. ${tr('Днес', 'Today')} (${dmy(A.last_date)}) ${tr('цената е', 'the price is')} <b>${fmt(A.last)}</b>: ${pc(N.dd, 0)} ${tr('от върха, за', 'from the top, in')} ${fmt(N.since_months, 0)} ${tr('месеца', 'months')}.</div><div class="sub">${tr('Дали това е дъното — още не се знае.', 'Whether this is the bottom is not known yet.')}</div></div>
+      <div class="hint">${tr('Докосни минала вълна, за да я видиш в графиката по-долу.', 'Tap a past wave to see it in the chart below.')}</div>`;
     const depths = C.slice(-3).map(c => c.depth), mdown = C.slice(-3).map(c => c.months_down);
     const med = a => { const b = a.slice().sort((x, y) => x - y), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
     const avgD = med(depths), avgM = med(mdown);
     if (open && open.kind === 'down') {
-      h += `<p class="sub" style="margin-top:10px">Последните ${depths.length} цикъла са падали ${depths.length > 1 ? `от ${fmt(Math.max(...depths), 0)}% до ${fmt(Math.min(...depths), 0)}%` : fmt(depths[0], 0) + '%'} (медиана ${fmt(avgD, 0)}%) за ${mdown.length > 1 && Math.round(Math.min(...mdown)) !== Math.round(Math.max(...mdown)) ? `${fmt(Math.min(...mdown), 0)} до ${fmt(Math.max(...mdown), 0)}` : 'около ' + fmt(mdown[0], 0)} месеца. Сегашният спад е ${fmt(N.dd, 0)}% за ${fmt(N.since_months, 0)} месеца — `;
-      h += N.dd > avgD ? `по-плитък от медианата${N.since_months > avgM ? ', а по време вече е по-дълъг' : ''}.` : `колкото или по-дълбок от медианата.`;
-      if (A.depthLevels.length) h += ` Ако стигне дълбочината на минал цикъл: ${A.depthLevels.map(d => `<b>${fmt(d.v)}</b> (като ${d.year}, ${d.depth}%)`).join(', ')}.`;
+      const dLo = fmt(-Math.max(...depths), 0), dHi = fmt(-Math.min(...depths), 0);
+      const dTxt = depths.length > 1 && dLo !== dHi ? `${dLo}–${dHi}%` : dHi + '%';
+      const mTxt = mdown.length > 1 && Math.round(Math.min(...mdown)) !== Math.round(Math.max(...mdown)) ? `${fmt(Math.min(...mdown), 0)}–${fmt(Math.max(...mdown), 0)}` : tr('около ', 'about ') + fmt(mdown[0], 0);
+      h += `<p class="sub" style="margin-top:10px">` + tr(`Последните ${depths.length} вълни са падали с ${dTxt} (медиана ${fmt(-avgD, 0)}%) за ${mTxt} месеца. Сегашният спад е ${fmt(-N.dd, 0)}% за ${fmt(N.since_months, 0)} месеца — `,
+        `The last ${depths.length} waves fell ${dTxt} (median ${fmt(-avgD, 0)}%) over ${mTxt} months. The current fall is ${fmt(-N.dd, 0)}% in ${fmt(N.since_months, 0)} months: `);
+      h += N.dd > avgD ? tr(`по-плитък от медианата${N.since_months > avgM ? ', а по време вече е по-дълъг' : ''}.`, `shallower than the median${N.since_months > avgM ? ', but already longer in time' : ''}.`)
+        : tr('колкото или по-дълбок от медианата.', 'as deep as the median or deeper.');
+      if (A.depthLevels.length) h += tr(' Ако стигне дълбочината на минала вълна: ', ' If it reaches the depth of a past wave: ') + A.depthLevels.map(d => `<b>${fmt(d.v)}</b> (${tr('като', 'like')} ${d.year}, ${d.depth}%)`).join(', ') + '.';
       h += '</p>';
     } else if (A.turned_bear && A.turned_bear.n) {
-      h += `<p class="sub" style="margin-top:10px">Сега пазарът е ${sgn(N.dd, 1)}% под върха. В <b>${A.turned_bear.k} от ${A.turned_bear.n}</b> подобни случая в миналото отстъплението е прераснало в спад от над ${Math.round(A.zz * 100)}% в следващите 2 години.</p>`;
+      h += `<p class="sub" style="margin-top:10px">` + tr(`Сега пазарът е ${fmt(-N.dd, 1)}% под върха. В <b>${A.turned_bear.k} от ${A.turned_bear.n}</b> подобни случая в миналото отстъплението е прераснало в спад от над ${Math.round(A.zz * 100)}% в следващите 2 години.`,
+      `The market is now ${fmt(-N.dd, 1)}% below its top. In <b>${A.turned_bear.k} of ${A.turned_bear.n}</b> similar past cases the pullback grew into a fall of more than ${Math.round(A.zz * 100)}% within 2 years.`) + '</p>';
     }
   }
-  if (asset === 'btc') h += `<p class="sub">Биткойн досега е стигал върха си около 17–18 месеца след халвинга и дъното — около 12 месеца след върха. Следващият халвинг се очаква около април 2028.</p>`;
+  if (asset === 'btc') h += `<p class="sub">${tr('Биткойн досега е стигал върха си около 17–18 месеца след халвинга и дъното — около 12 месеца след върха. Следващият халвинг се очаква около април 2028.', 'So far bitcoin has reached its top about 17–18 months after each halving, and its bottom about 12 months after the top. The next halving is expected around April 2028.')}</p>`;
   $('#cycleCard').innerHTML = h;
   document.querySelectorAll('#cycleCard .cyc.click').forEach(tr => tr.onclick = () => {
     hlCycle = hlCycle === tr.dataset.top ? null : tr.dataset.top; drawCycleCard(); drawOverlay();
@@ -389,11 +415,11 @@ function drawStory() {
   const A = SC.assets[asset], S = A.story;
   if (!S) { $('#storyCard').innerHTML = ''; return; }
   const col = {pes: 'var(--pes)', mid: 'var(--mid)', opt: 'var(--opt)'};
-  let h = '<h3>Какво се повтаря</h3><ul class="facts">' + S.patterns.map(p => `<li>${p}</li>`).join('') + '</ul>';
-  h += '<h3 style="margin-top:14px">Три сценария до 12 месеца</h3>';
+  let h = `<h3>${tr('Какво се повтаря', 'What repeats')}</h3><ul class="facts">` + S.patterns.map(p => `<li>${p}</li>`).join('') + '</ul>';
+  h += `<h3 style="margin-top:14px">${tr('Три сценария до 12 месеца', 'Three scenarios for the next 12 months')}</h3>`;
   h += S.scenarios.map(x => `<div class="row2" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px">
       <b style="color:${col[x.k]}">${x.name}</b><span><b>${fmt(x.level, PD[asset])}</b> ${pc(x.chg)}</span></div>
-      <div class="sub">${x.text}</div><div class="sub">Какво би го довело: ${x.why}.</div></div>`).join('');
+      <div class="sub">${x.text}</div><div class="sub">${tr('Какво би го довело', 'What could cause it')}: ${x.why}.</div></div>`).join('');
   h += `<p class="sub" style="margin-top:10px">${S.basis}</p>`;
   $('#storyCard').innerHTML = h;
 }
@@ -407,7 +433,7 @@ function drawOverlay() {
   for (const v of niceLogTicks(lo, hi)) { el(svg, 'line', {x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: '#22272e'});
     el(svg, 'text', {x: L - 6, y: Y(v) + 4, 'text-anchor': 'end'}, v >= 1 ? '×' + fmt(v, v < 10 ? 1 : 0) : Math.round((v - 1) * 100) + '%'); }
   el(svg, 'line', {x1: L, x2: W - R, y1: Y(1), y2: Y(1), stroke: '#666', 'stroke-dasharray': '3 3'});
-  for (let k = 0; k <= M; k += 12) el(svg, 'text', {x: X(k), y: H - 8, 'text-anchor': 'middle'}, k === 0 ? 'връх' : `+${k / 12} г.`);
+  for (let k = 0; k <= M; k += 12) el(svg, 'text', {x: X(k), y: H - 8, 'text-anchor': 'middle'}, k === 0 ? tr('връх', 'top') : `+${k / 12} ${tr('г.', 'y')}`);
   const cols = ['var(--c1)', 'var(--c2)', 'var(--c3)'];
   let leg = '';
   let ci = 0;
@@ -416,22 +442,24 @@ function drawOverlay() {
     const pick = hlCycle && c.peak.slice(0, 7) === hlCycle.slice(0, 7);
     el(svg, 'path', {d: 'M' + c.path.map((v, k) => `${X(k)},${Y(v)}`).join('L'), fill: 'none', stroke: col, 'stroke-width': c.current || pick ? 4.5 : 2.5, opacity: !hlCycle || pick || c.current ? 1 : 0.25});
     const k = c.path.length - 1;
-    el(svg, 'text', {x: X(k) + 4, y: Y(c.path[k]) + 4, style: `fill:${col}`}, c.current ? 'сега' : c.peak.slice(0, 4));
-    leg += `<span><span class="sw" style="background:${col}"></span>${c.current ? 'сегашен цикъл' : 'връх ' + dmy(c.peak)}</span>`;
+    el(svg, 'text', {x: X(k) + 4, y: Y(c.path[k]) + 4, style: `fill:${col}`}, c.current ? tr('сега', 'now') : c.peak.slice(0, 4));
+    leg += `<span><span class="sw" style="background:${col}"></span>${c.current ? tr('сегашна вълна', 'current wave') : tr('връх ', 'top ') + dmy(c.peak)}</span>`;
   });
   $('#ovLegend').innerHTML = leg;
 }
 
 function drawAnalogs() {
   const A = SC.assets[asset], N = A.now;
-  $('#anSub').innerHTML = `Моменти${A.an_from > '1951' ? ' след ' + A.an_from.slice(0, 4) : ''} със спад около ${fmt(N.dd, 0)}% (±${fmt(N.tol_used, 0)}) около ${fmt(N.since_months, 0)} мес. след върха. Какво е станало после (без пренасяне към днешната нервност):`;
+  const yr0 = A.an_from > '1951' ? A.an_from.slice(0, 4) : '';
+  $('#anSub').innerHTML = tr(`Моменти${yr0 ? ' след ' + yr0 : ''} със спад около ${fmt(-N.dd, 0)}% (±${fmt(N.tol_used, 0)}) около ${fmt(N.since_months, 0)} мес. след върха. Какво е станало после:`,
+    `Moments${yr0 ? ' after ' + yr0 : ''} with a fall of about ${fmt(-N.dd, 0)}% (±${fmt(N.tol_used, 0)}) about ${fmt(N.since_months, 0)} months after the top. What happened next:`);
   const L = A.analogs;
-  $('#anTable').innerHTML = `<tr><th>Дата</th><th>+1 г.</th><th>+2 г.</th><th>+3 г.</th><th>най-ниско до 2 г.</th></tr>` +
+  $('#anTable').innerHTML = `<tr><th>${tr('Дата', 'Date')}</th><th>+1 ${tr('г.', 'y')}</th><th>+2 ${tr('г.', 'y')}</th><th>+3 ${tr('г.', 'y')}</th><th>${tr('най-ниско до 2 г.', 'lowest within 2 y')}</th></tr>` +
     L.map(a => { const P = (A.paths.find(p => p.from === a.date) || {path: []}).path;
       const pr = k => P[k - 1] ? `<small>${fmt(P[k - 1][1])}</small>` : '';
-      return `<tr class="click${hl === a.date ? ' sel' : ''}" data-d="${a.date}"><td>${dmy(a.date)}<small>спад ${fmt(a.dd, 0)}%</small></td><td>${pc(a.r12)}${pr(12)}</td><td>${pc(a.r24)}${pr(24)}</td><td>${pc(a.r36)}${pr(36)}</td><td>${a.worst24 == null ? '—' : a.worst24 > -1 ? 'не падна' : pc(a.worst24)}</td></tr>`; }).join('') +
-    `<tr><td colspan="5" class="sub" style="text-align:left">Процентът е какво е станало тогава. Цената под него е днешната цена, пренесена по същия път, но смалена до днешната нервност на пазара — същото като линиите на графиката.</td></tr>` +
-    (L.length < 5 ? `<tr><td colspan="5" class="sub" style="text-align:left">Само ${L.length} подобни момента — коридорът е много несигурен.</td></tr>` : '');
+      return `<tr class="click${hl === a.date ? ' sel' : ''}" data-d="${a.date}"><td>${dmy(a.date)}<small>${tr('спад', 'fall')} ${fmt(-a.dd, 0)}%</small></td><td>${pc(a.r12)}${pr(12)}</td><td>${pc(a.r24)}${pr(24)}</td><td>${pc(a.r36)}${pr(36)}</td><td>${a.worst24 == null ? '—' : a.worst24 > -1 ? tr('не падна', 'no fall') : pc(a.worst24)}</td></tr>`; }).join('') +
+    `<tr><td colspan="5" class="sub" style="text-align:left">${tr('Процентът е какво е станало тогава. Цената под него е днешната цена, пренесена по същия път, но смалена до днешната нервност на пазара — същото като линиите на графиката.', 'The percentage is what happened back then. The price under it is today’s price carried along the same path, scaled to how nervous the market is today, the same as the lines on the chart.')}</td></tr>` +
+    (L.length < 5 ? `<tr><td colspan="5" class="sub" style="text-align:left">${tr(`Само ${L.length} подобни момента — пътят напред е много несигурен.`, `Only ${L.length} similar moments, so the path ahead is very uncertain.`)}</td></tr>` : '');
   bindAnalogs();
 }
 
@@ -443,14 +471,15 @@ function bindAnalogs() {
 
 function drawCalc() {
   const A = SC.assets[asset], out = $('#calcOut');
-  if (!target) { out.innerHTML = `Сега: <b>${fmt(A.last)}</b>. Върхът: ${fmt(A.now.peak)}.`; return; }
+  if (!target) { out.innerHTML = `${tr('Сега', 'Now')}: <b>${fmt(A.last)}</b>. ${tr('Върхът', 'Top')}: ${fmt(A.now.peak)}.`; return; }
   const fromNow = (target / A.last - 1) * 100, fromTop = (target / A.now.peak - 1) * 100;
-  let h = `${fmt(target)} е ${pc(fromNow, 1)} от днес и ${pc(fromTop, 1)} от върха.`;
+  let h = tr(`${fmt(target)} е ${pc(fromNow, 1)} от днес и ${pc(fromTop, 1)} от върха.`, `${fmt(target)} is ${pc(fromNow, 1)} from today and ${pc(fromTop, 1)} from the top.`);
   const sc = (A.story && A.story.scenarios) || [];
   if (sc.length) { const near = sc.slice().sort((a, b) => Math.abs(a.level - target) - Math.abs(b.level - target))[0];
-    h += ` Най-близо е до <b>${near.name.toLowerCase()}</b> сценарий (${fmt(near.level)}).`; }
+    h += tr(` Най-близо е до <b>${near.name.toLowerCase()}</b> сценарий (${fmt(near.level)}).`, ` Closest to the <b>${near.name.toLowerCase()}</b> scenario (${fmt(near.level)}).`); }
   const pcs = A.past_cycles.slice(-3).filter(c => A.now.peak * (1 + c.depth / 100) <= target);
-  if (fromTop < 0 && A.past_cycles.length) h += pcs.length ? ` Толкова дълбоко или по-дълбоко са падали ${pcs.length} от последните ${Math.min(3, A.past_cycles.length)} цикъла.` : ` Никой от последните ${Math.min(3, A.past_cycles.length)} цикъла не е падал толкова.`;
+  if (fromTop < 0 && A.past_cycles.length) { const nn = Math.min(3, A.past_cycles.length); h += pcs.length ? tr(` Толкова дълбоко или по-дълбоко са падали ${pcs.length} от последните ${nn} вълни.`, ` ${pcs.length} of the last ${nn} waves fell this deep or deeper.`)
+    : tr(` Никоя от последните ${nn} вълни не е падала толкова.`, ` None of the last ${nn} waves fell this far.`); }
   out.innerHTML = h;
 }
 
@@ -459,19 +488,19 @@ function drawYear(y) {
   const Y = SC.years[String(y)];
   if (!Y) return;
   const future = y > 2026;
-  $('#yrSide').innerHTML = future ? 'сценарий към декември' : (y === 2026 ? 'досега' : 'цялата година');
+  $('#yrSide').innerHTML = future ? tr('сценарий към декември', 'scenario for December') : (y === 2026 ? tr('досега', 'so far') : tr('цялата година', 'whole year'));
   let h = '';
   for (const a of ['btc', 'eth', 'gold', 'spx']) {
     if (!SC.assets[a]) continue;
     const v = Y.assets[a], lab = SC.assets[a].label;
-    if (!v) { h += `<div class="row2"><span>${lab}</span><span class="sub">няма данни</span></div>`; continue; }
-    if (future && v.n >= 2) { h += `<div class="row2"><span>${lab}</span><span style="text-align:right"><span class="neg">${fmt(v.pes)}</span> · ${fmt(v.mid)} · <span class="pos">${fmt(v.opt)}</span><span class="pr">${sgn((v.pes / SC.assets[a].last - 1) * 100, 0)}% · ${sgn((v.mid / SC.assets[a].last - 1) * 100, 0)}% · ${sgn((v.opt / SC.assets[a].last - 1) * 100, 0)}% от днес (${v.n})</span></span></div>`; continue; }
-    if (future) h += v.n < 2 ? `<div class="row2"><span>${lab}</span><span class="sub">твърде малко аналози</span></div>` : `<div class="row2"><span>${lab}</span><span><span class="neg">${fmt(v.pes)}</span> · ${fmt(v.mid)} · <span class="pos">${fmt(v.opt)}</span> <span class="sub">(${v.n})</span></span></div>`;
-    else h += `<div class="row2"><span>${lab}</span><span style="text-align:right">${pc(v.chg)} → <b>${fmt(v.end)}</b><span class="pr">най-голям спад в годината ${fmt(v.maxdd, 0)}%</span></span></div>`;
+    if (!v) { h += `<div class="row2"><span>${lab}</span><span class="sub">${tr('няма данни', 'no data')}</span></div>`; continue; }
+    if (future && v.n >= 2) { h += `<div class="row2"><span>${lab}</span><span style="text-align:right"><span class="neg">${fmt(v.pes)}</span> · ${fmt(v.mid)} · <span class="pos">${fmt(v.opt)}</span><span class="pr">${sgn((v.pes / SC.assets[a].last - 1) * 100, 0)}% · ${sgn((v.mid / SC.assets[a].last - 1) * 100, 0)}% · ${sgn((v.opt / SC.assets[a].last - 1) * 100, 0)}% ${tr('от днес', 'from today')} (${v.n})</span></span></div>`; continue; }
+    if (future) h += v.n < 2 ? `<div class="row2"><span>${lab}</span><span class="sub">${tr('твърде малко подобни моменти', 'too few similar moments')}</span></div>` : `<div class="row2"><span>${lab}</span><span><span class="neg">${fmt(v.pes)}</span> · ${fmt(v.mid)} · <span class="pos">${fmt(v.opt)}</span> <span class="sub">(${v.n})</span></span></div>`;
+    else h += `<div class="row2"><span>${lab}</span><span style="text-align:right">${pc(v.chg)} → <b>${fmt(v.end)}</b><span class="pr">${tr('най-голям спад в годината', 'biggest fall in the year')} ${fmt(v.maxdd, 0)}%</span></span></div>`;
   }
-  if (future) h += `<div class="sub" style="margin-top:4px">песимистичен · среден · оптимистичен (брой аналози)</div>`;
-  if (Y.fed && (Y.fed.end != null)) h += `<div class="row2"><span>Лихва на Fed (края)</span><span>${fmt(Y.fed.end, 2)}%${Y.fed.bp ? ' (' + sgn(Y.fed.bp, 0) + ' б.т.)' : ''}</span></div>`;
-  if (Y.cpi) h += `<div class="row2"><span>Инфлация САЩ</span><span>${fmt(Y.cpi.dec, 1)}% <span class="sub">(${Y.cpi.month === '12' ? 'декември' : 'последна'}; макс. ${fmt(Y.cpi.max, 1)}%)</span></span></div>`;
+  if (future) h += `<div class="sub" style="margin-top:4px">${tr('песимистичен · среден · оптимистичен (брой подобни моменти)', 'pessimistic · middle · optimistic (number of similar moments)')}</div>`;
+  if (Y.fed && (Y.fed.end != null)) h += `<div class="row2"><span>${tr('Лихва на Fed (края)', 'Fed rate (year end)')}</span><span>${fmt(Y.fed.end, 2)}%${Y.fed.bp ? ' (' + sgn(Y.fed.bp, 0) + tr(' б.т.)', ' bp)') : ''}</span></div>`;
+  if (Y.cpi) h += `<div class="row2"><span>${tr('Инфлация САЩ', 'US inflation')}</span><span>${fmt(Y.cpi.dec, 1)}% <span class="sub">(${Y.cpi.month === '12' ? tr('декември', 'December') : tr('последна', 'latest')}; ${tr('макс.', 'max')} ${fmt(Y.cpi.max, 1)}%)</span></span></div>`;
   if (Y.facts && Y.facts.length) h += `<ul class="facts">${Y.facts.map(f => `<li>${f}</li>`).join('')}</ul>`;
   $('#yrBody').innerHTML = h;
 }
@@ -485,7 +514,7 @@ function renderScale() {
 }
 
 // ---------------- week tab (event study)
-function badge(q) { return q < 0.01 ? '<span class="badge b-good">силно</span>' : q < 0.05 ? '<span class="badge b-warn">средно</span>' : '<span class="badge b-ser">слабо</span>'; }
+function badge(q) { return q < 0.01 ? `<span class="badge b-good">${tr('силно', 'strong')}</span>` : q < 0.05 ? `<span class="badge b-warn">${tr('средно', 'medium')}</span>` : `<span class="badge b-ser">${tr('слабо', 'weak')}</span>`; }
 function rangeBar(r, lim) {
   const W = 300, H = 26, X = v => W / 2 + (v / lim) * (W / 2 - 4);
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:26px" aria-hidden="true">
@@ -494,36 +523,37 @@ function rangeBar(r, lim) {
     <rect x="${X(r[1])}" y="8" width="${Math.max(2, X(r[3]) - X(r[1]))}" height="10" rx="4" fill="#338ced"/>
     <rect x="${X(r[2]) - 1}" y="4" width="2" height="18" rx="1" fill="#efefef"/></svg>`;
 }
-function countdown(iso) { const ms = new Date(iso) - new Date(); if (ms <= 0) return 'мина';
-  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return `след ${d ? d + ' д ' : ''}${h} ч ${m} мин`; }
+function countdown(iso) { const ms = new Date(iso) - new Date(); if (ms <= 0) return tr('мина', 'passed');
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return tr(`след ${d ? d + ' д ' : ''}${h} ч ${m} мин`, `in ${d ? d + 'd ' : ''}${h}h ${m}m`); }
 function divColor(v) { const mix = (a, b, k) => a.map((x, i) => Math.round(x + (b[i] - x) * k));
   const c = v < 0 ? mix([56, 56, 56], [51, 140, 237], Math.min(1, -v)) : mix([56, 56, 56], [235, 98, 99], Math.min(1, v)); return `rgb(${c})`; }
 function renderWeek() {
   const S = ST, A = S.assets, N = S.now, vix = N.vix ? N.vix.last : null;
-  $('#kpi').innerHTML = `<div class="row2"><span>VIX днес</span><span><b>${fmt(vix, 1)}</b> — ${vix >= 20 ? 'нервен пазар' : 'спокоен пазар'}</span></div>
-    <div class="row2"><span>Решения на Fed в анализа</span><span>${S.counts.fomc} (от ${S.counts.fomc_first.slice(0, 4)})</span></div>
-    <div class="row2"><span>Публикации на CPI</span><span>${S.cpi_list.length} (от 2014)</span></div>`;
+  $('#kpi').innerHTML = `<div class="row2"><span>${tr('VIX днес', 'VIX today')}</span><span><b>${fmt(vix, 1)}</b>: ${vix >= 20 ? tr('нервен пазар', 'nervous market') : tr('спокоен пазар', 'calm market')}</span></div>
+    <div class="row2"><span>${tr('Решения на Fed в анализа', 'Fed decisions analysed')}</span><span>${S.counts.fomc} (${tr('от', 'since')} ${S.counts.fomc_first.slice(0, 4)})</span></div>
+    <div class="row2"><span>${tr('Публикации на CPI', 'CPI releases')}</span><span>${S.cpi_list.length} (${tr('от', 'since')} 2014)</span></div>`;
   const PDw = {btc: 0, eth: 0, gold: 0, silver: 2, spx: 0, eurusd: 4};
   $('#upcoming').innerHTML = S.outlook.map(o => {
     const rows = ['btc', 'gold', 'spx', 'eurusd', 'eth', 'silver'].filter(a => o.assets[a]).map(a => {
       const x = o.assets[a], r = x.range_pct, lim = Math.max(Math.abs(r[0]), Math.abs(r[4])) * 1.08, last = N[a].last, d = PDw[a] ?? 2;
       const p = v => fmt(last * Math.exp(v / 100), d);
-      const dir = x.up != null ? `<br>Посока${o.key === 'fomc' ? ' при повишения' : ''}: нагоре в ${Math.round(x.up * 100)}% от ${x.n_dir} — ${x.p_up < 0.05 ? 'има наклон' : 'като ези-тура'}.` : '';
+      const dir = x.up != null ? '<br>' + tr(`Посока${o.key === 'fomc' ? ' при повишения' : ''}: нагоре в ${Math.round(x.up * 100)}% от ${x.n_dir} — ${x.p_up < 0.05 ? 'има наклон' : 'като ези-тура'}.`,
+        `Direction${o.key === 'fomc' ? ' on hikes' : ''}: up in ${Math.round(x.up * 100)}% of ${x.n_dir}, ${x.p_up < 0.05 ? 'a real lean' : 'like a coin toss'}.`) : '';
       return `<div class="row"><div class="name">${A[a].label}<small>${fmt(last, d)}</small></div><div>${rangeBar(r, lim)}</div>
-        <div class="nums">Типично <b>${sgn(r[1])}% … ${sgn(r[3])}%</b> (${p(r[1])} – ${p(r[3])}) · крайно ${sgn(r[0])}% … ${sgn(r[4])}%${dir}</div></div>`;
+        <div class="nums">${tr('Типично', 'Typical')} <b>${sgn(r[1])}% … ${sgn(r[3])}%</b> (${p(r[1])} – ${p(r[3])}) · ${tr('крайно', 'extreme')} ${sgn(r[0])}% … ${sgn(r[4])}%${dir}</div></div>`;
     }).join('');
-    return `<div class="card"><div class="when"><span>${o.time_bg} (София)</span><span class="count" data-at="${o.at_utc}">${countdown(o.at_utc)}</span></div>
+    return `<div class="card"><div class="when"><span>${o.time_bg} (${tr('София', 'Sofia time')})</span><span class="count" data-at="${o.at_utc}">${countdown(o.at_utc)}</span></div>
       <h3>${o.title}</h3><div class="note">${o.note}</div>${rows}</div>`;
   }).join('');
-  $('#ntests').textContent = S.n_tests;
-  $('#findings').innerHTML = S.findings_top.map(f => `<li>${badge(f.q)}${f.text}<div class="sub">${f.n} случая</div></li>`).join('');
-  const ID = S.intraday, names = {btc: 'Биткойн', gold: 'Злато', es: 'S&P 500 (фючърс)', eurusd: 'EUR/USD'};
-  $('#intraday').innerHTML = '<tr><th></th><th>Fed: 1-ви час</th><th>продължава</th><th>CPI: 1-ви час</th><th>продължава</th></tr>' +
+  document.querySelectorAll('.ntests').forEach(e => e.textContent = S.n_tests);
+  $('#findings').innerHTML = S.findings_top.map(f => `<li>${badge(f.q)}${f.text}<div class="sub">${f.n} ${tr('случая', 'cases')}</div></li>`).join('');
+  const ID = S.intraday, names = {btc: tr('Биткойн', 'Bitcoin'), gold: tr('Злато', 'Gold'), es: tr('S&P 500 (фючърс)', 'S&P 500 (futures)'), eurusd: 'EUR/USD'};
+  $('#intraday').innerHTML = `<tr><th></th><th>Fed: ${tr('1-ви час', '1st hour')}</th><th>${tr('продължава', 'keeps going')}</th><th>CPI: ${tr('1-ви час', '1st hour')}</th><th>${tr('продължава', 'keeps going')}</th></tr>` +
     Object.keys(ID).map(a => { const f = ID[a].fomc || {}, c = ID[a].cpi || {};
       return `<tr><td>${names[a] || a}</td><td>${f.first_ratio ?? '—'}×</td><td>${f.follow_share != null ? Math.round(f.follow_share * 100) + '%' : '—'}</td><td>${c.first_ratio ?? '—'}×</td><td>${c.follow_share != null ? Math.round(c.follow_share * 100) + '%' : '—'}</td></tr>`; }).join('');
   const C = S.corr, get = (b, x, y) => { const i = b.cols.indexOf(x), j = b.cols.indexOf(y); return i < 0 || j < 0 ? null : b.m[i][j]; };
-  $('#corr').innerHTML = '<tr><th></th><th>обикновен ден</th><th>Fed</th><th>CPI</th></tr>' +
-    [['btc', 'spx', 'Биткойн ↔ S&P 500'], ['gold', 'dxy', 'Злато ↔ Долар'], ['gold', 'y5', 'Злато ↔ 5-год. лихва'], ['btc', 'gold', 'Биткойн ↔ Злато']]
+  $('#corr').innerHTML = `<tr><th></th><th>${tr('обикновен ден', 'ordinary day')}</th><th>Fed</th><th>CPI</th></tr>` +
+    [['btc', 'spx', tr('Биткойн ↔ S&P 500', 'Bitcoin ↔ S&P 500')], ['gold', 'dxy', tr('Злато ↔ Долар', 'Gold ↔ Dollar')], ['gold', 'y5', tr('Злато ↔ 5-год. лихва', 'Gold ↔ 5-year rate')], ['btc', 'gold', tr('Биткойн ↔ Злато', 'Bitcoin ↔ Gold')]]
       .map(([a, b, l]) => `<tr><td>${l}</td>${[C.base, C.fomc, C.cpi].map(k => { const v = get(k, a, b); return `<td class="cell" style="background:${v == null ? 'transparent' : divColor(v)}">${v == null ? '—' : sgn(v, 2)}</td>`; }).join('')}</tr>`).join('');
 }
 
@@ -537,14 +567,38 @@ $('#target').oninput = e => { const v = parseFloat(String(e.target.value).replac
 slider.oninput = () => drawYear(+slider.value);
 setInterval(() => document.querySelectorAll('[data-at]').forEach(e => e.textContent = countdown(e.dataset.at)), 30000);
 
-Promise.all([fetch('data/scale.json?v=' + Date.now()).then(r => r.json()), fetch('data/study.json?v=' + Date.now()).then(r => r.json())])
-  .then(([sc, st]) => {
-    SC = sc; ST = st;
-    $('#gen').textContent = 'обновено ' + sc.generated;
-    renderScale();
-    slider.value = 2026; drawYear(2026);
-  })
-  .catch(e => { $('#cycleCard').innerHTML = `<span class="neg">Данните не се заредиха: ${e}</span>`; });
+// data files: data/scale.json + data/study.json (bg), data/*.en.json (en)
+const getJSON = n => fetch(`data/${n}.json?v=` + Date.now()).then(r => r.ok ? r.json() : Promise.reject(n + ': ' + r.status));
+const getLang = n => LANG === 'en' ? getJSON(n + '.en').catch(() => getJSON(n)) : getJSON(n);
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.title = tr('RADAR — пазарни цикли и сценарии', 'RADAR: market cycles and scenarios');
+  $('#target').placeholder = tr('въведи цена', 'enter a price');
+  $('#main').setAttribute('aria-label', tr('Цена, вълни и сценарии', 'Price, waves and scenarios'));
+  $('#fed').setAttribute('aria-label', tr('Лихва на Fed', 'Fed interest rate'));
+  $('#overlay').setAttribute('aria-label', tr('Вълни от върха', 'Waves from the top'));
+  document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
+}
+function load() {
+  applyLang();
+  return Promise.all([getLang('scale'), getLang('study')])
+    .then(([sc, st]) => {
+      SC = sc; ST = st;
+      $('#gen').textContent = tr('обновено ', 'updated ') + sc.generated;
+      renderScale();
+      if (!slider.value || !slider.dataset.set) { slider.value = 2026; slider.dataset.set = 1; }
+      drawYear(+slider.value);
+      if (!$('#week').classList.contains('hidden')) renderWeek();
+    })
+    .catch(e => { $('#cycleCard').innerHTML = `<span class="neg">${tr('Данните не се заредиха', 'The data did not load')}: ${e}</span>`; });
+}
+document.querySelectorAll('.langs button').forEach(b => b.onclick = () => {
+  if (b.dataset.l === LANG) return;
+  LANG = b.dataset.l;
+  try { localStorage.setItem('radar-lang', LANG); } catch (e) {}
+  load();
+});
+load();
 </script>
 </body>
 </html>
