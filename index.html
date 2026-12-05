@@ -311,7 +311,7 @@ function cyclePath(A) {
   if (!open || open.kind !== 'down') return;
   for (const c of A.past_cycles.slice(-3)) {
     const v = A.now.peak * (1 + c.depth / 100);
-    if (v < A.last) A.depthLevels.push({v, label: `${Math.round(c.depth)}% (${c.top.slice(0, 4)})`});
+    if (v < A.last) A.depthLevels.push({v, year: c.top.slice(0, 4), depth: Math.round(c.depth), label: `${Math.round(c.depth)}% (${c.top.slice(0, 4)})`});
   }
 }
 
@@ -319,7 +319,8 @@ function drawNow() {
   const A = SC.assets[asset], N = A.now, open = A.phases[A.phases.length - 1];
   $('#nowLabel').textContent = `${A.label} · ${dmy(A.last_date)}`;
   $('#nowPrice').textContent = fmt(A.last, PD[asset]);
-  $('#nowPill').innerHTML = open ? `<span class="pill ${open.kind}">${open.kind === 'up' ? '▲ фаза на ръст' : '▼ фаза на спад'} от ${dmy(open.from)} (${sgn(open.chg, 0)}%)</span>` : '';
+  const word = open && open.provisional ? (open.kind === 'up' ? ' от вероятното дъно' : ' от вероятния връх') : ' от';
+  $('#nowPill').innerHTML = open ? `<span class="pill ${open.kind}">${open.kind === 'up' ? '▲ ръст' : '▼ спад'}${word} ${dmy(open.from)} (${sgn(open.chg, 0)}%)</span>` : '';
   $('#nowSide').innerHTML = `от върха <b>${fmt(N.peak, PD[asset])}</b> (${dmy(N.peak_date)})<br><b class="neg">${sgn(N.dd, 1)}%</b> за ${fmt(N.since_months, 0)} мес.`;
 }
 
@@ -334,10 +335,9 @@ function drawCycleCard() {
     const med = a => { const b = a.slice().sort((x, y) => x - y), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
     const avgD = med(depths), avgM = med(mdown);
     if (open && open.kind === 'down') {
-      const rng = (a, d) => a.length > 1 ? `между ${fmt(Math.max(...a), d)} и ${fmt(Math.min(...a), d)}` : fmt(a[0], d);
-      h += `<p class="sub" style="margin-top:10px">Последните ${depths.length} цикъла са падали ${depths.length > 1 ? `от ${fmt(Math.max(...depths), 0)}% до ${fmt(Math.min(...depths), 0)}%` : fmt(depths[0], 0) + '%'} (медиана ${fmt(avgD, 0)}%) за ${mdown.length > 1 ? `${fmt(Math.min(...mdown), 0)} до ${fmt(Math.max(...mdown), 0)}` : fmt(mdown[0], 0)} месеца. Сегашният спад е ${fmt(N.dd, 0)}% за ${fmt(N.since_months, 0)} месеца — `;
+      h += `<p class="sub" style="margin-top:10px">Последните ${depths.length} цикъла са падали ${depths.length > 1 ? `от ${fmt(Math.max(...depths), 0)}% до ${fmt(Math.min(...depths), 0)}%` : fmt(depths[0], 0) + '%'} (медиана ${fmt(avgD, 0)}%) за ${mdown.length > 1 && Math.round(Math.min(...mdown)) !== Math.round(Math.max(...mdown)) ? `${fmt(Math.min(...mdown), 0)} до ${fmt(Math.max(...mdown), 0)}` : 'около ' + fmt(mdown[0], 0)} месеца. Сегашният спад е ${fmt(N.dd, 0)}% за ${fmt(N.since_months, 0)} месеца — `;
       h += N.dd > avgD ? `по-плитък от медианата${N.since_months > avgM ? ', а по време вече е по-дълъг' : ''}.` : `колкото или по-дълбок от медианата.`;
-      if (A.depthLevels.length) h += ` Ако стигне дълбочината на минал цикъл: ${A.depthLevels.map(d => `<b>${fmt(d.v)}</b> (${d.label})`).join(', ')}.`;
+      if (A.depthLevels.length) h += ` Ако стигне дълбочината на минал цикъл: ${A.depthLevels.map(d => `<b>${fmt(d.v)}</b> (като ${d.year}, ${d.depth}%)`).join(', ')}.`;
       h += '</p>';
     } else if (A.turned_bear && A.turned_bear.n) {
       h += `<p class="sub" style="margin-top:10px">Сега пазарът е ${sgn(N.dd, 1)}% под върха. В <b>${A.turned_bear.k} от ${A.turned_bear.n}</b> подобни случая в миналото отстъплението е прераснало в спад от над ${Math.round(A.zz * 100)}% в следващите 2 години.</p>`;
