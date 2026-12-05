@@ -27,6 +27,7 @@ ASSETS = {
     'btc':  {'label': 'Биткойн', 'zz': 0.65, 'tol': 0.10, 'start': '2014-10-01', 'an_from': '2017-01-01'},
     'gold': {'label': 'Злато', 'zz': 0.25, 'tol': 0.05, 'start': '1970-01-01', 'an_from': '1970-01-01'},
     'spx':  {'label': 'S&P 500', 'zz': 0.20, 'tol': 0.025, 'start': '1950-01-01', 'an_from': '1950-01-01'},
+    'eth':  {'label': 'Етериум', 'zz': 0.65, 'tol': 0.10, 'start': '2017-11-09', 'an_from': '2017-11-09'},
 }
 
 SHUTDOWNS = [('2013-10-01', '2013-10-17', 16), ('2018-01-20', '2018-01-22', 3), ('2018-12-22', '2019-01-25', 35),
@@ -248,6 +249,99 @@ def cycles_overlay(f, pivots, n_last=3):
     return out
 
 
+def fmt0(v):
+    return f"{v:,.0f}".replace(',', ' ')
+
+
+def at12(A, key):
+    c = [x for x in A['corridor'] if x.get('n', 0) >= 2]
+    return (c[11] if len(c) > 11 else (c[-1] if c else None)) and (c[11] if len(c) > 11 else c[-1])[key]
+
+
+def story(a, A, study, daily):
+    """Plain-language patterns and three 12-month scenarios, every number from the data."""
+    N, open_ = A['now'], A['phases'][-1]
+    pc = A['past_cycles'][-3:]
+    pats, scen = [], []
+    if pc:
+        dep = [c['depth'] for c in pc]
+        mon = [c['months_down'] for c in pc]
+        pats.append(f"Последните {len(pc)} цикъла: спад от върха {min(dep):.0f}% до {max(dep):.0f}%, " +
+                    (f"дъното е идвало след {min(mon):.0f}–{max(mon):.0f} месеца." if round(min(mon)) != round(max(mon))
+                     else f"дъното е идвало след около {min(mon):.0f} месеца."))
+    if a == 'btc':
+        halv = [('2016-07-09', '2017-12-16'), ('2020-05-11', '2021-11-08'), ('2024-04-20', N['peak_date'])]
+        m = [round((pd.Timestamp(p) - pd.Timestamp(h)).days / 30.44) for h, p in halv]
+        pats.append(f"Ритъм на халвинга: върхът е идвал {m[0]}, {m[1]} и {m[2]} месеца след халвинга; "
+                    "следващият халвинг е около април 2028, затова историята сочи следващ връх не преди 2029.")
+    if a == 'eth' and 'btc' in daily and 'eth' in daily:
+        r = pd.DataFrame({'e': np.log(daily['eth']).diff(), 'b': np.log(daily['btc']).diff()}).dropna()
+        x = r[r.index >= pd.Timestamp('2025-10-06')]
+        beta = float(np.cov(x.e, x.b)[0, 1] / x.b.var())
+        corr = float(x.corr().iloc[0, 1])
+        ratio = (daily['eth'] / daily['btc']).dropna()
+        r21 = float(ratio['2021-11'].mean())
+        pats.append(f"Етериум върви с биткойн (корелация {corr:.2f}), но по-рязко: при ход на биткойн с 10% "
+                    f"етериум средно се движи с {beta * 10:.0f}%.")
+        pats.append(f"Спрямо биткойн губи от години: 1 ETH = {ratio.iloc[-1]:.4f} BTC сега срещу {r21:.4f} през ноември 2021 "
+                    f"({(ratio.iloc[-1] / r21 - 1) * 100:.0f}%). Новият му връх през 2025 г. едва надмина този от 2021.")
+    if a == 'gold':
+        cb = study['corr']['base']
+        i, j, k = cb['cols'].index('gold'), cb['cols'].index('dxy'), cb['cols'].index('y5')
+        pats.append(f"Златото обикновено върви срещу долара (корелация {cb['m'][i][j]:.2f}) и срещу лихвите "
+                    f"({cb['m'][i][k]:.2f}): по-силен долар и по-високи лихви го натискат.")
+        g = study['groups']['fomc_all']['assets'].get('gold', {})
+        if g:
+            pats.append(f"В деня след решение на Fed златото се движи около {g['size_ratio']}× повече от обикновено.")
+    if a == 'spx':
+        allc = A['past_cycles']
+        pats.append(f"От 1950 г. има {len(allc)} мечи пазара (спад над 20%); медианата им е "
+                    f"{np.median([c['depth'] for c in allc]):.0f}% за {np.median([c['months_down'] for c in allc]):.0f} месеца, "
+                    f"а новият връх идва средно след {np.median([c['months_to_new_high'] for c in allc if c['months_to_new_high']]):.0f} месеца.")
+        tb = A['turned_bear']
+        if tb['n']:
+            pats.append(f"Сегашното отстъпление ({N['dd']:.1f}%) в {tb['k']} от {tb['n']} подобни случая е станало мечи пазар.")
+        rg = study['regime'].get('fomc', {}).get('spx')
+        if rg and rg.get('med_abs_vix_lo'):
+            pats.append(f"При нервен пазар (VIX над 20) реакцията на решенията на Fed е {rg['med_abs_vix_hi'] / rg['med_abs_vix_lo']:.1f}× по-голяма.")
+    # scenarios, 12 months ahead
+    last = A['last']
+    mid, opt, pes = at12(A, 'mid'), at12(A, 'opt'), at12(A, 'pes')
+    n12 = len(A['analogs'])
+    drivers = {
+        'btc': ('по-високи лихви и силен долар, принудителни продажби при сделки на заем, нови страхове за сигурността на мрежата',
+                'спиране на повишенията на лихвите, приток в борсовите фондове, движение към цикъла на халвинга 2028'),
+        'eth': ('всичко, което натиска биткойн, плюс продължаващо губене на позиции спрямо него',
+                'възстановяване на биткойн; етериум обикновено го следва по-силно и в двете посоки'),
+        'gold': ('по-високи реални лихви и по-силен долар; продажби след балона до януари 2026',
+                 'спад на лихвите, по-слаб долар, геополитически напрежения, покупки от централни банки'),
+        'spx': ('по-високи лихви, рецесия или спад на печалбите, продължителен shutdown',
+                'растящи печалби, спиране на повишенията на лихвите, спокоен пазар (VIX под 20)'),
+    }[a]
+    if open_['kind'] == 'down' and pc:
+        worst = min(c['depth'] for c in pc)
+        medd = float(np.median([c['depth'] for c in pc]))
+        lvl = N['peak'] * (1 + medd / 100)
+        scen.append({'k': 'pes', 'name': 'Песимистичен', 'level': round(min(lvl, last), 2),
+                     'text': f"Спадът стига медианата на миналите цикли ({medd:.0f}% от върха, най-лошо {worst:.0f}%).",
+                     'why': drivers[0]})
+    elif pes:
+        scen.append({'k': 'pes', 'name': 'Песимистичен', 'level': pes,
+                     'text': 'По-лошата четвърт от подобните моменти в миналото след 12 месеца.', 'why': drivers[0]})
+    if mid:
+        scen.append({'k': 'mid', 'name': 'Среден', 'level': mid,
+                     'text': f"Средното от {n12} подобни момента в миналото след 12 месеца.", 'why': 'нищо извънредно; пазарът следва обичайния си ритъм'})
+    if opt:
+        scen.append({'k': 'opt', 'name': 'Оптимистичен', 'level': opt,
+                     'text': 'По-добрата страна на подобните моменти в миналото след 12 месеца.', 'why': drivers[1]})
+    for x in scen:
+        x['chg'] = round((x['level'] / last - 1) * 100, 1)
+    basis = (f"Базата: {n12} подобни момента ({', '.join(x['date'][:4] for x in A['analogs'][:6])}{'…' if n12 > 6 else ''}), "
+             f"дълбочината на минали цикли и нервността на пазара днес. "
+             + ('Твърде малко случаи — приемай числата като посока, не като цел.' if n12 < 5 else 'Случаите са достатъчно, за да има смисъл от процентилите.'))
+    return {'patterns': pats, 'scenarios': scen, 'basis': basis}
+
+
 def year_rows(series_daily, fomc, cpi_yoy):
     years = {}
     for y in range(2010, 2027):
@@ -347,7 +441,7 @@ def main():
         out['assets'][a] = {
             'label': cfg['label'], 'last': round(last, 2), 'last_date': str(pd.Timestamp(last_date).date()),
             'history': hist, 'pivots': [{'d': d.strftime('%Y-%m-%d'), 'v': round(v, 2), 't': t, 'prov': bool(prov_d is not None and d == prov_d)}
-                                        for d, v, t in pts],
+                       for d, v, t in pts],
             'phases': phases, 'now': {k: v for k, v in an.items() if k != 'list'}, 'analogs': an['list'],
             'corridor': [c for c in corr if c], 'paths': paths, 'cycles': cycles_overlay(ser, piv), 'zz': cfg['zz'],
             'past_cycles': [c for c in past_cycles(ser, piv) if c['top'] < an['peak_date']],
@@ -359,6 +453,8 @@ def main():
         dd_ = daily_close('yh_spx_1d.csv' if a == 'spx' else f'yh_{a}_1d.csv')
         if dd_ is not None:
             daily_for_years[a] = dd_
+    for a, A in out['assets'].items():
+        A['story'] = story(a, A, study, daily_for_years)
     years = year_rows(daily_for_years, fomc, cpi_yoy)
     # facts computed from data
     for a, A in out['assets'].items():

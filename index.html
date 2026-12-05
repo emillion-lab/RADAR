@@ -74,7 +74,7 @@
 <main>
   <div class="brand">R A D A R</div>
   <h1>Пазарни цикли и сценарии</h1>
-  <div class="lead">Биткойн · Злато · S&amp;P 500 · история и коридор до 2030 · <span id="gen"></span></div>
+  <div class="lead">Биткойн · Етериум · Злато · S&amp;P 500 · история и коридор до 2030 · <span id="gen"></span></div>
 
   <div class="tabs"><button id="t-scale" class="on">📈 Скала</button><button id="t-week">🗓 Тази седмица</button></div>
 
@@ -98,6 +98,9 @@
 
     <h2>Къде сме в цикъла</h2>
     <div class="card" id="cycleCard"></div>
+
+    <h2>Модели и сценарии за 12 месеца</h2>
+    <div class="card" id="storyCard"></div>
 
     <h2>Циклите един върху друг</h2>
     <div class="sub">Всеки цикъл започва от своя връх (= 1). Вижда се докъде е стигнал сегашният спрямо миналите на същия месец.</div>
@@ -148,7 +151,7 @@ const fmt = (x, d = 0) => x == null ? '—' : Number(x).toLocaleString('bg-BG', 
 const sgn = (x, d = 1) => x == null ? '—' : (x > 0 ? '+' : '') + fmt(x, d);
 const pc = (x, d = 0) => x == null ? '—' : `<span class="${x >= 0 ? 'pos' : 'neg'}">${sgn(x, d)}%</span>`;
 const dmy = s => (s.length > 7 && !(s.slice(8, 10) === '01' && s < '2010')) ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : s.slice(5, 7) + '.' + s.slice(0, 4);
-const PD = {btc: 0, gold: 0, spx: 0};
+const PD = {btc: 0, gold: 0, spx: 0, eth: 0};
 const tip = $('#tip');
 function showTip(x, y, html) { tip.innerHTML = html; tip.style.display = 'block';
   tip.style.left = Math.min(x + 12, innerWidth - 250) + 'px'; tip.style.top = (y + 14) + 'px'; }
@@ -347,6 +350,19 @@ function drawCycleCard() {
   $('#cycleCard').innerHTML = h;
 }
 
+function drawStory() {
+  const A = SC.assets[asset], S = A.story;
+  if (!S) { $('#storyCard').innerHTML = ''; return; }
+  const col = {pes: 'var(--pes)', mid: 'var(--mid)', opt: 'var(--opt)'};
+  let h = '<h3>Какво се повтаря</h3><ul class="facts">' + S.patterns.map(p => `<li>${p}</li>`).join('') + '</ul>';
+  h += '<h3 style="margin-top:14px">Три сценария до 12 месеца</h3>';
+  h += S.scenarios.map(x => `<div class="row2" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px">
+      <b style="color:${col[x.k]}">${x.name}</b><span><b>${fmt(x.level, PD[asset])}</b> ${pc(x.chg)}</span></div>
+      <div class="sub">${x.text}</div><div class="sub">Какво би го довело: ${x.why}.</div></div>`).join('');
+  h += `<p class="sub" style="margin-top:10px">${S.basis}</p>`;
+  $('#storyCard').innerHTML = h;
+}
+
 function drawOverlay() {
   const A = SC.assets[asset], svg = $('#overlay'); svg.innerHTML = '';
   const W = 700, H = 320, L = 70, R = 70, T = 12, B = 32, M = 60;
@@ -386,7 +402,8 @@ function drawYear(y) {
   const future = y > 2026;
   $('#yrSide').innerHTML = future ? 'сценарий към декември' : (y === 2026 ? 'досега' : 'цялата година');
   let h = '';
-  for (const a of ['btc', 'gold', 'spx']) {
+  for (const a of ['btc', 'eth', 'gold', 'spx']) {
+    if (!SC.assets[a]) continue;
     const v = Y.assets[a], lab = SC.assets[a].label;
     if (!v) { h += `<div class="row2"><span>${lab}</span><span class="sub">няма данни</span></div>`; continue; }
     if (future) h += v.n < 2 ? `<div class="row2"><span>${lab}</span><span class="sub">твърде малко аналози</span></div>` : `<div class="row2"><span>${lab}</span><span><span class="neg">${fmt(v.pes)}</span> · ${fmt(v.mid)} · <span class="pos">${fmt(v.opt)}</span> <span class="sub">(${v.n})</span></span></div>`;
@@ -403,7 +420,7 @@ function renderScale() {
   for (const a in SC.assets) cyclePath(SC.assets[a]);
   $('#chips').innerHTML = Object.entries(SC.assets).map(([k, A]) => `<button data-a="${k}" class="${k === asset ? 'on' : ''}">${A.label}</button>`).join('');
   document.querySelectorAll('#chips button').forEach(b => b.onclick = () => { asset = b.dataset.a; renderScale(); });
-  drawNow(); drawMain(); drawCycleCard(); drawOverlay(); drawAnalogs();
+  drawNow(); drawMain(); drawCycleCard(); drawStory(); drawOverlay(); drawAnalogs();
 }
 
 // ---------------- week tab (event study)
