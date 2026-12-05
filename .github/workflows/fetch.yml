@@ -5,7 +5,7 @@ permissions:
   contents: write
 concurrency:
   group: fetch
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   fetch:
     runs-on: ubuntu-latest
@@ -16,8 +16,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install --quiet yfinance pandas
-      - run: python fetch.py
+      - name: fetch (max 15 min)
+        run: timeout 900 python fetch.py || echo "fetch stopped or failed"
       - name: commit data
+        if: always()
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
