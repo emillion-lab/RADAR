@@ -22,7 +22,7 @@ jobs:
         run: timeout 900 python fetch.py || echo "fetch stopped or failed"
       - name: analyze
         run: python analyze.py 2>&1 | tee data/analyze.log
-      - name: cycle scale
+      - name: cycle scale, daily snapshot, test on the past
         run: python scale.py 2>&1 | tee data/scale.log
       - name: English texts (same numbers, data/*.en.json)
         run: |
@@ -34,5 +34,7 @@ jobs:
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
           git add data
-          git commit -m "data: fetch $(date -u +%F_%H%M)" || echo "no changes"
-          git push
+          git commit -m "data: fetch $(date -u +%F_%H%M)" || exit 0
+          # the live-price job may have pushed meanwhile
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 10; done
+          exit 1
