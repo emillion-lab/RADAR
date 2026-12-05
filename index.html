@@ -80,6 +80,7 @@
   .live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #57d36a; margin-right: 5px; vertical-align: middle; animation: blink 2s infinite; }
   @keyframes blink { 50% { opacity: .3; } }
   .ok { color: #57d36a; } .mid { color: var(--warn); }
+  details.card > summary { cursor: pointer; color: var(--gold); font-size: 17px; list-style: none; } details.card > summary::before { content: '▸ '; } details.card[open] > summary::before { content: '▾ '; }
   .cyc { padding: 10px 6px; border-top: 1px solid var(--line); font-size: 16px; } .cyc.click { cursor: pointer; } .cyc.sel { background: rgba(217,180,90,.12); } .cyc.cur { color: var(--gold); } .cyc.cur .sub { color: var(--text2); }
 </style>
 </head>
@@ -122,19 +123,9 @@
     <h2><span class="bg">Модели и сценарии за 12 месеца</span><span class="en">Patterns and scenarios for 12 months</span></h2>
     <div class="card" id="storyCard"></div>
 
-    <h2><span class="bg">Снимки на прогнозата</span><span class="en">Saved forecasts</span></h2>
-    <div class="sub"><span class="bg">Всеки ден прогнозата се записва такава, каквато е била. Първата снимка е референцията. Така се вижда дали цената върви по прогнозата, или се отклонява.</span><span class="en">Every day the forecast is saved exactly as it was. The first one is the reference, so you can see whether the price is following the forecast or drifting away from it.</span></div>
-    <div class="card" id="snapCard"></div>
-
-    <h2><span class="bg">Улучвала ли е прогнозата досега?</span><span class="en">Has the forecast been right so far?</span></h2>
-    <div class="sub"><span class="bg">Проверка назад: за всеки месец в миналото методът е пуснат само с данните, които е имал тогава, и прогнозата е сравнена с цената, която наистина е дошла. Ако методът е честен, около 80% от цените трябва да влязат в широката зона и около 50% в средната.</span><span class="en">A test on the past: for every month in history the method was run with only the data it had then, and its forecast was compared with the price that really came. If the method is honest, about 80% of prices should land in the wide band and about 50% in the middle band.</span></div>
-    <div class="card">
-      <div class="chips" id="btChips" style="margin:0 0 6px"></div>
-      <div id="trackSum"></div>
-      <svg id="track" viewBox="0 0 700 360" role="img"></svg>
-      <div class="legend" id="trackLegend"></div>
-      <div id="trackList" style="margin-top:8px"></div>
-    </div>
+    <h2><span class="bg">Хронология на прогнозите</span><span class="en">Forecast timeline</span></h2>
+    <div class="sub"><span class="bg">Само истинските прогнози на този сайт. Всеки ден се записва една, без да се променя после. Първата е референцията. Графиката показва нейната зона и реалната цена след нея; всеки нов ден добавя точка и нова линия.</span><span class="en">Only the real forecasts of this site. One is saved every day and never changed afterwards. The first one is the reference. The chart shows its band and the real price after it; every new day adds a point and a new line.</span></div>
+    <div class="card"><svg id="snapChart" viewBox="0 0 700 320" role="img"></svg><div class="legend" id="snapLegend"></div><div id="snapCard" style="margin-top:6px"></div></div>
 
     <h2><span class="bg">Вълните една върху друга</span><span class="en">The waves on top of each other</span></h2>
     <div class="sub"><span class="bg">Всяка вълна започва от своя връх (= 1). Вижда се докъде е стигнала сегашната спрямо миналите на същия месец.</span><span class="en">Each wave starts at its own top (= 1), so you can see how far the current one has gone compared with past waves at the same month.</span></div>
@@ -152,6 +143,16 @@
       <div class="ticks"><span>2010</span><span>2015</span><span>2020</span><span>2025</span><span>2030</span></div>
       <div id="yrBody" style="margin-top:10px"></div>
     </div>
+
+    <details class="card">
+      <summary><span class="bg">Симулация: как би се справил методът в миналото</span><span class="en">Simulation: how the method would have done in the past</span></summary>
+      <p class="warnbox"><span class="bg">Това НЕ са прогнози, публикувани от сайта. Методът е пуснат върху минали месеци само с данните, които е имал тогава, и е сравнен с цената, която после наистина е дошла. Служи да се види доколко може да му се вярва. Ако е честен, около 80% от цените трябва да влязат в широката зона и около 50% в средната.</span><span class="en">These are NOT forecasts published by this site. The method was run on past months with only the data it had then and compared with the price that really came later. It shows how far the method can be trusted. If it is honest, about 80% of prices should land in the wide band and about 50% in the middle band.</span></p>
+      <div class="chips" id="btChips" style="margin:6px 0"></div>
+      <div id="trackSum"></div>
+      <svg id="track" viewBox="0 0 700 360" role="img"></svg>
+      <div class="legend" id="trackLegend"></div>
+      <div id="trackList" style="margin-top:8px"></div>
+    </details>
 
     <h2><span class="bg">Как е сметнато</span><span class="en">How it is calculated</span></h2>
     <div class="card note" style="margin:0">
@@ -562,11 +563,59 @@ function verdict(p, c) {
   return `<span class="pos">▲ ${tr('над всичко прогнозирано', 'above everything forecast')}</span> (${tr('очаквано', 'expected')} ${z})`;
 }
 
+function drawSnapChart(list, P) {
+  const svg = $('#snapChart'); svg.innerHTML = '';
+  const ref = list.find(s => s.date === SNAPS.reference) || list[0], RA = ref.assets[asset];
+  const W = 700, H = 320, L = 78, R = 110, T = 12, B = 32;
+  const today = new Date().toISOString().slice(0, 10);
+  const x0 = t(ref.date), last = RA.corridor[RA.corridor.length - 1];
+  const x1 = Math.max(t(addM(ref.date, 12)), t(addM(today, 1)));
+  const band = [[ref.date, RA.last, RA.last, RA.last, RA.last, RA.last]].concat(RA.corridor.filter(c => t(c.d + '-15') <= x1).map(c => [c.d + '-15', c.lo, c.pes, c.mid, c.opt, c.hi]));
+  // real prices: the price saved with every forecast, then the newest one
+  const real = list.map(s => [s.date, s.assets[asset].last]).concat([[P.at.slice(0, 10), P.p]]).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  let vals = real.map(p => p[1]); band.forEach(b => vals.push(b[1], b[5]));
+  list.forEach(s => s.assets[asset].corridor.slice(0, 12).forEach(c => vals.push(c.mid)));
+  const lo = Math.min(...vals) * 0.92, hi = Math.max(...vals) * 1.08;
+  const X = d => L + (t(d) - x0) / (x1 - x0) * (W - L - R), Y = v => T + (Math.log(hi) - Math.log(v)) / (Math.log(hi) - Math.log(lo)) * (H - T - B);
+  for (const v of niceLogTicks(lo, hi).length > 2 ? niceLogTicks(lo, hi) : [lo * 1.05, Math.sqrt(lo * hi), hi / 1.05]) {
+    el(svg, 'line', {x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: '#22272e'}); el(svg, 'text', {x: L - 6, y: Y(v) + 4, 'text-anchor': 'end'}, short(v)); }
+  for (let k = 0; k <= 12; k += 3) { const d = addM(ref.date, k); if (t(d) > x1) break;
+    el(svg, 'text', {x: X(d), y: H - 8, 'text-anchor': 'middle'}, k === 0 ? dmy(ref.date).replace(/ \d{4}$/, '') : dmy(d.slice(0, 7))); }
+  const area = (i, j) => 'M' + band.map(b => `${X(b[0])},${Y(b[j])}`).join('L') + 'L' + band.slice().reverse().map(b => `${X(b[0])},${Y(b[i])}`).join('L') + 'Z';
+  el(svg, 'path', {d: area(1, 5), fill: 'var(--gold)', opacity: 0.12});
+  el(svg, 'path', {d: area(2, 4), fill: 'var(--gold)', opacity: 0.25});
+  el(svg, 'path', {d: 'M' + band.map(b => `${X(b[0])},${Y(b[3])}`).join('L'), fill: 'none', stroke: 'var(--gold)', 'stroke-width': 2, 'stroke-dasharray': '6 4'});
+  const lbl = [];
+  const e = band[band.length - 1];
+  lbl.push({x: X(e[0]) + 6, y: Y(e[4]), col: 'var(--gold)', text: short(e[4])}, {x: X(e[0]) + 6, y: Y(e[2]), col: 'var(--gold)', text: short(e[2])});
+  // every later forecast: its middle path, newest one brighter
+  list.filter(s => s !== ref).forEach((s, i, arr) => { const S = s.assets[asset];
+    const q = [[s.date, S.last]].concat(S.corridor.filter(c => t(c.d + '-15') <= x1).map(c => [c.d + '-15', c.mid]));
+    el(svg, 'path', {d: 'M' + q.map(p => `${X(p[0])},${Y(p[1])}`).join('L'), fill: 'none', stroke: '#c9c9c9', 'stroke-width': i === arr.length - 1 ? 2 : 1, opacity: i === arr.length - 1 ? 0.9 : 0.35}); });
+  el(svg, 'path', {d: 'M' + real.map(p => `${X(p[0])},${Y(p[1])}`).join('L'), fill: 'none', stroke: 'var(--hist)', 'stroke-width': 3});
+  real.forEach(p => el(svg, 'circle', {cx: X(p[0]), cy: Y(p[1]), r: 3, fill: 'var(--hist)'}));
+  el(svg, 'circle', {cx: X(P.at.slice(0, 10)), cy: Y(P.p), r: 6, fill: 'var(--gold)', stroke: 'var(--bg)', 'stroke-width': 2});
+  lbl.push({x: X(P.at.slice(0, 10)) + 8, y: Y(P.p), col: 'var(--hist)', text: tr('сега ', 'now ') + short(P.p)});
+  placeLabels(svg, lbl, T + 6, H - B - 4);
+  const hit = el(svg, 'rect', {x: L, y: T, width: W - L - R, height: H - T - B, fill: 'transparent'});
+  const show = ev => { const rc = svg.getBoundingClientRect(), tm = x0 + ((ev.clientX - rc.left) / rc.width * W - L) / (W - L - R) * (x1 - x0);
+    const s = list.reduce((b, q) => !b || Math.abs(t(q.date) - tm) < Math.abs(t(b.date) - tm) ? q : b, null);
+    const c = band.reduce((b, q) => !b || Math.abs(t(q[0]) - tm) < Math.abs(t(b[0]) - tm) ? q : b, null);
+    let h = `<b>${dmy(c[0].length > 7 ? c[0] : c[0])}</b><br>${tr('референтна прогноза', 'reference forecast')}: ${fmt(c[2])}–${fmt(c[4])}`;
+    if (Math.abs(t(s.date) - tm) < 20 * 864e5) h += `<br>${tr('снимка от', 'forecast of')} ${dmy(s.date)}: ${tr('цена', 'price')} ${fmt(s.assets[asset].last)}`;
+    showTip(ev.clientX, ev.clientY, h); };
+  hit.addEventListener('mousemove', show); hit.addEventListener('click', show); hit.addEventListener('mouseleave', hideTip);
+  $('#snapLegend').innerHTML = `<span><span class="sw" style="background:var(--hist)"></span>${tr('реална цена', 'real price')}</span>` +
+    `<span><span class="sw" style="background:var(--gold);opacity:.5;height:8px"></span>${tr('референтна прогноза', 'reference forecast')} ${dmy(ref.date)} (${tr('средна и широка зона', 'middle and wide band')})</span>` +
+    (list.length > 1 ? `<span><span class="sw" style="background:#c9c9c9"></span>${tr('по-новите прогнози (средна линия)', 'newer forecasts (middle line)')}</span>` : '');
+}
+
 function drawSnaps() {
   const box = $('#snapCard');
   const list = SNAPS ? SNAPS.list.filter(s => s.assets[asset]).reverse() : [];
-  if (!list.length) { box.innerHTML = `<span class="sub">${tr('Още няма записани прогнози.', 'No forecasts saved yet.')}</span>`; return; }
+  if (!list.length) { $('#snapChart').innerHTML = ''; box.innerHTML = `<span class="sub">${tr('Още няма записани прогнози.', 'No forecasts saved yet.')}</span>`; return; }
   const P = livePx(asset), month = new Date().toISOString().slice(0, 7);
+  drawSnapChart(list.slice().reverse(), P);
   box.innerHTML = list.slice(0, 12).map(s => {
     const S = s.assets[asset], ref = s.date === SNAPS.reference;
     const c12 = S.corridor[Math.min(11, S.corridor.length - 1)], cNow = S.corridor.find(c => c.d === month);
@@ -588,8 +637,8 @@ function drawTrack() {
   // summary in words
   let h = '';
   if (S) {
-    h = tr(`Проверено на <b>${S.n}</b> дати от ${rows[0].d.slice(0, 4)} г. насам. След ${k} месеца цената е попаднала:`,
-           `Tested on <b>${S.n}</b> dates since ${rows[0].d.slice(0, 4)}. After ${k} months the price landed:`) +
+    h = tr(`Симулирано на <b>${S.n}</b> минали дати от ${rows[0].d.slice(0, 4)} г. насам. След ${k} месеца цената е попаднала:`,
+           `Simulated on <b>${S.n}</b> past dates since ${rows[0].d.slice(0, 4)}. After ${k} months the price landed:`) +
       `<div class="row2"><span>${tr('в средната зона (25–75%)', 'in the middle band (25–75%)')}</span><span><b>${S.inner}%</b> <span class="sub">${tr('идеално ~50%', 'ideal ~50%')}</span></span></div>` +
       `<div class="row2"><span>${tr('в широката зона (10–90%)', 'in the wide band (10–90%)')}</span><span><b>${S.wide}%</b> <span class="sub">${tr('идеално ~80%', 'ideal ~80%')}</span></span></div>` +
       `<div class="row2"><span>${tr('над нея / под нея', 'above it / below it')}</span><span><b>${S.above}%</b> / <b>${S.below}%</b></span></div>` +
@@ -643,7 +692,7 @@ function drawTrack() {
     `<span><span class="sw" style="background:var(--gold);height:8px"></span>${tr('записани прогнози', 'saved forecasts')}</span>`;
   // the last few checked forecasts in words
   const done = rows.filter(r => r.h[k].act != null).slice(-5).reverse();
-  $('#trackList').innerHTML = done.length ? `<h3 style="margin-top:6px">${tr('Последните проверени', 'The latest checked')}</h3>` + done.map(r => { const x = r.h[k];
+  $('#trackList').innerHTML = done.length ? `<h3 style="margin-top:6px">${tr('Последните симулирани', 'The latest simulated')}</h3>` + done.map(r => { const x = r.h[k];
     return `<div class="row2" style="display:block"><b>${dmy(r.d)}</b> (${fmt(r.v)}) → ${dmy(addM(r.d, +k))}<div class="sub">${tr('Прогноза', 'Forecast')}: ${fmt(x.pes)}–${fmt(x.opt)} · ${tr('реално', 'real')} ${fmt(x.act)}: ${verdict(x.act, x)}</div></div>`; }).join('') : '';
 }
 
