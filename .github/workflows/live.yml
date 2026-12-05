@@ -1,6 +1,8 @@
 name: live
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '7,37 * * * *'   # every 30 minutes
 permissions:
   contents: write
 concurrency:
