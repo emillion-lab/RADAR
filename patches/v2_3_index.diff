@@ -1,0 +1,10 @@
+--- a/index.html
++++ b/index.html
+@@ -406,3 +406,6 @@
+   const P = livePx(asset);
+-  $('#nowLabel').innerHTML = P.live ? `${A.label} · <span class="live"></span>${tr('на живо', 'live')} · ${ago(P.at)}` : `${A.label} · ${dmy(A.last_date)}`;
++  // markets closed (weekend, night): say "last price", not "live"
++  const fresh = P.live && Date.now() - new Date(P.at) < 2 * 36e5;
++  $('#nowLabel').innerHTML = fresh ? `${A.label} · <span class="live"></span>${tr('на живо', 'live')} · ${ago(P.at)}`
++    : P.live ? `${A.label} · ${tr('последна цена', 'last price')} · ${ago(P.at)}` : `${A.label} · ${dmy(A.last_date)}`;
+   $('#nowPrice').textContent = fmt(P.p, PD[asset]);
