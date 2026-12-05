@@ -1,3 +1,4 @@
-btc now {'dd': -64.5, 'since_days': 425, 'since_months': 14.0, 'peak_date': '2025-10-06', 'peak': 124752.53, 'tol_used': 22.0, 'vol_now': 12.8} analogs 2 pivots 5
+btc now {'dd': -64.6, 'since_days': 425, 'since_months': 14.0, 'peak_date': '2025-10-06', 'peak': 124752.53, 'tol_used': 22.0, 'vol_now': 12.8} analogs 2 pivots 5
 gold now {'dd': -28.9, 'since_days': 309, 'since_months': 10.2, 'peak_date': '2026-01-29', 'peak': 5318.4, 'tol_used': 7.5, 'vol_now': 4.7} analogs 3 pivots 11
 spx now {'dd': -6.7, 'since_days': 59, 'since_months': 1.9, 'peak_date': '2026-10-06', 'peak': 7818.93, 'tol_used': 2.5, 'vol_now': 3.0} analogs 19 pivots 26
+eth now {'dd': -72.2, 'since_days': 470, 'since_months': 15.4, 'peak_date': '2025-08-22', 'peak': 4831.35, 'tol_used': 22.0, 'vol_now': 18.3} analogs 2 pivots 11
