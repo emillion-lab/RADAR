@@ -1,6 +1,8 @@
 name: fetch
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 5,22 * * *'   # 07:17 and 00:17 Sofia: morning + after the US close
 permissions:
   contents: write
 concurrency:
