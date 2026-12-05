@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RADAR — как реагират пазарите на Fed, инфлация и shutdown</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #111418; --card: #1a1e24; --line: #2a3038;
+    --text: #efefef; --text2: #9c9c9c;
+    --band-outer: #1757ac; --band-inner: #338ced; --tick: #efefef; --zero: #6b7280;
+    --div-neg: #338ced; --div-pos: #eb6263; --div-mid: #383838;
+    --good: #0aac23; --warn: #fbb315; --serious: #f18a59;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px 14px 60px; }
+  h1 { font-size: 22px; margin: 4px 0 2px; letter-spacing: .5px; }
+  h2 { font-size: 17px; margin: 28px 0 10px; }
+  h3 { font-size: 15px; margin: 0 0 4px; }
+  .sub { color: var(--text2); font-size: 13px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 10px 0; }
+  .when { color: var(--text2); font-size: 13px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .count { color: var(--text); font-variant-numeric: tabular-nums; }
+  .note { color: var(--text2); font-size: 13px; margin: 6px 0 10px; }
+  .row { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .name { font-weight: 600; font-size: 14px; }
+  .name small { display: block; font-weight: 400; color: var(--text2); font-size: 12px; }
+  .nums { grid-column: 1 / -1; font-size: 13px; color: var(--text2); font-variant-numeric: tabular-nums; }
+  .nums b { color: var(--text); font-weight: 600; }
+  svg.rb { width: 100%; height: 26px; display: block; }
+  .badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 9px; border: 1px solid; margin-right: 6px; white-space: nowrap; }
+  .b-good { color: var(--good); border-color: var(--good); }
+  .b-warn { color: var(--warn); border-color: var(--warn); }
+  .b-ser { color: var(--serious); border-color: var(--serious); }
+  ul.find { list-style: none; padding: 0; margin: 0; }
+  ul.find li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  ul.find li:first-child { border-top: 0; }
+  ul.find .meta { color: var(--text2); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 4px; text-align: right; border-top: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--text2); font-weight: 500; }
+  td.cell { border-radius: 4px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text2); margin-top: 6px; }
+  .sw { display: inline-block; width: 18px; height: 10px; border-radius: 3px; vertical-align: middle; margin-right: 5px; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: var(--text2); font-size: 13px; }
+  .warnbox { border-left: 3px solid var(--warn); padding: 8px 12px; background: #1f1c14; border-radius: 6px; font-size: 13px; }
+  .kpi { display: flex; gap: 10px; flex-wrap: wrap; }
+  .kpi div { flex: 1 1 120px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .kpi b { font-size: 20px; display: block; }
+  .kpi span { color: var(--text2); font-size: 12px; }
+  #tip { position: fixed; pointer-events: none; background: #000d; border: 1px solid var(--line); padding: 6px 8px; border-radius: 6px; font-size: 12px; display: none; z-index: 9; max-width: 260px; }
+  .err { color: var(--serious); }
+</style>
+</head>
+<body>
+<main>
+  <h1>RADAR</h1>
+  <div class="sub">Как пазарите реагират на решенията на Fed, инфлацията в САЩ и shutdown — по исторически данни. <span id="gen"></span></div>
+
+  <div class="kpi" id="kpi" style="margin-top:12px"></div>
+
+  <h2>Тази седмица</h2>
+  <div class="sub">Лентата показва обхвата на движението за денонощието: светлата част е 90% от случаите, тъмната — средните 50%, чертичката — медианата. Обхватът е сметнат като днешната нервност на пазара × поведението му в минали такива дни.</div>
+  <div id="upcoming"></div>
+
+  <h2>Какво е потвърдено</h2>
+  <div class="sub">Проверени са <span id="ntests"></span> връзки. Показани са само тези, които остават и след корекция за „случайно намерено“ (метод Benjamini–Hochberg). Силата е колко е малък шансът да е случайност.</div>
+  <div class="card"><ul class="find" id="findings"></ul></div>
+
+  <h2>Първият час след новината</h2>
+  <div class="sub">Последните ~2 години, на часови данни. „Продължава“ = дали посоката от първия час остава и в следващите 6 часа. Около 50% значи, че първото движение не подсказва следващото.</div>
+  <div class="card"><table id="intraday"></table></div>
+
+  <h2>Връзки между пазарите</h2>
+  <div class="sub">Корелация на дневните движения от 2018 г. (от −1 до +1). Синьо = движат се в противоположни посоки, червено = заедно.</div>
+  <div class="card"><table id="corr"></table>
+    <div class="legend"><span><span class="sw" style="background:var(--div-neg)"></span>обратно</span><span><span class="sw" style="background:var(--div-mid)"></span>няма връзка</span><span><span class="sw" style="background:var(--div-pos)"></span>заедно</span></div>
+  </div>
+
+  <h2>Минали shutdown-и</h2>
+  <div class="card"><table id="shut"></table></div>
+
+  <h2>Как е сметнато</h2>
+  <div class="card note" id="method" style="margin:0">
+    <p>Данни: дневни цени от Yahoo Finance от 2010 г., часови за последните ~2 години; решенията на Fed — от самите им изявления на federalreserve.gov; датите на CPI — от архива на BLS, а стойностите — от BLS API.</p>
+    <p>Всяко движение се мери и в „сигми“: движението, разделено на нормалното колебание през предходните 30 дни. Така спокойни и бурни години се сравняват честно. „Обикновен ден“ е всеки ден на поне 3 дни от Fed или CPI.</p>
+    <p>Златото и среброто приключват деня в 13:30 нюйоркско време, преди решението на Fed в 14:00, затова тяхната реакция се мери до затварянето на следващия ден. При EUR/USD Yahoo записва цената под следващата дата; датите са върнати с един работен ден назад (проверено срещу индекса на долара).</p>
+    <p>„Ускоряващо / забавящо се ядро“ на CPI е сметнато от днешните коригирани данни, не от първата публикация, и не е сравнено с прогнозите на анализаторите — те не са в безплатните източници. Затова тази разбивка е груба.</p>
+    <p class="warnbox">Това е историческа статистика, не прогноза за посоката и не финансов съвет. Обхватите казват колко силно може да се движи пазарът, а не накъде.</p>
+  </div>
+
+  <details><summary>Всички решения на Fed в анализа</summary><div class="card"><table id="fomclist"></table></div></details>
+</main>
+<div id="tip"></div>
+<script>
+const $ = s => document.querySelector(s);
+const fmt = (x, d = 2) => x == null ? '—' : x.toLocaleString('bg-BG', {minimumFractionDigits: d, maximumFractionDigits: d});
+const sgn = (x, d = 1) => x == null ? '—' : (x > 0 ? '+' : '') + fmt(x, d);
+const PRICE_D = {btc: 0, eth: 0, gold: 0, silver: 2, spx: 0, eurusd: 4};
+const UNIT = {y5: ' б.т.', y10: ' б.т.', vix: ' пкт'};
+const tip = $('#tip');
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = 'block';
+  const x = Math.min(e.clientX + 12, innerWidth - 270); tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+
+function rangeBar(r, lim) {
+  // r = [p5, p25, p50, p75, p95] in %; symmetric scale around 0
+  const W = 300, H = 26, X = v => W / 2 + (v / lim) * (W / 2 - 4);
+  return `<svg class="rb" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <line x1="${W/2}" y1="2" x2="${W/2}" y2="${H-2}" stroke="var(--zero)" stroke-width="1" stroke-dasharray="2 3"/>
+    <rect x="${X(r[0])}" y="8" width="${Math.max(2, X(r[4]) - X(r[0]))}" height="10" rx="4" fill="var(--band-outer)"/>
+    <rect x="${X(r[1])}" y="8" width="${Math.max(2, X(r[3]) - X(r[1]))}" height="10" rx="4" fill="var(--band-inner)"/>
+    <rect x="${X(r[2]) - 1}" y="4" width="2" height="18" rx="1" fill="var(--tick)"/>
+  </svg>`;
+}
+
+function countdown(iso) {
+  const ms = new Date(iso) - new Date();
+  if (ms <= 0) return 'мина';
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+  return `след ${d ? d + ' д ' : ''}${h} ч ${m} мин`;
+}
+
+function badge(q) {
+  if (q < 0.01) return '<span class="badge b-good">силно</span>';
+  if (q < 0.05) return '<span class="badge b-warn">средно</span>';
+  return '<span class="badge b-ser">слабо</span>';
+}
+
+function divColor(v) {
+  // diverging: blue (−) .. gray (0) .. red (+)
+  const mix = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
+  const mid = [0x38, 0x38, 0x38], neg = [0x33, 0x8c, 0xed], pos = [0xeb, 0x62, 0x63];
+  const c = v < 0 ? mix(mid, neg, Math.min(1, -v)) : mix(mid, pos, Math.min(1, v));
+  return `rgb(${c.join(',')})`;
+}
+
+fetch('data/study.json?v=' + Date.now()).then(r => r.json()).then(S => {
+  $('#gen').textContent = `Обновено: ${S.generated}.`;
+  $('#ntests').textContent = S.n_tests;
+  const A = S.assets, N = S.now;
+
+  // KPI: current nervousness
+  const vix = N.vix ? N.vix.last : null;
+  $('#kpi').innerHTML = `
+    <div><b>${fmt(vix, 1)}</b><span>VIX днес${vix >= 20 ? ' — нервен пазар' : ' — спокоен пазар'}</span></div>
+    <div><b>${S.counts.fomc}</b><span>решения на Fed от ${S.counts.fomc_first.slice(0,4)}</span></div>
+    <div><b>${S.cpi_list.length}</b><span>публикации на CPI от 2014</span></div>`;
+
+  // Upcoming events
+  const order = ['btc', 'gold', 'spx', 'eurusd', 'eth', 'silver'];
+  $('#upcoming').innerHTML = S.outlook.map(o => {
+    const rows = order.filter(a => o.assets[a]).map(a => {
+      const x = o.assets[a], r = x.range_pct, lim = Math.max(Math.abs(r[0]), Math.abs(r[4])) * 1.08;
+      const last = N[a].last, d = PRICE_D[a] ?? 2;
+      const p = v => fmt(last * Math.exp(v / 100), d);
+      let dir = '';
+      if (x.up != null) {
+        const share = Math.round(x.up * 100), sig = x.p_up < 0.05;
+        dir = `<br>Посока${o.key === 'fomc' ? ' при повишения' : ''}: нагоре в ${share}% от ${x.n_dir} — ${sig ? 'има наклон' : 'като ези-тура'}.`;
+      }
+      const tipTxt = `${A[a].label}: 5%: ${sgn(r[0])}% · 25%: ${sgn(r[1])}% · медиана ${sgn(r[2])}% · 75%: ${sgn(r[3])}% · 95%: ${sgn(r[4])}%`;
+      return `<div class="row">
+        <div class="name">${A[a].label}<small>${fmt(last, d)}</small></div>
+        <div data-tip="${tipTxt}">${rangeBar(r, lim)}</div>
+        <div class="nums">Типично <b>${sgn(r[1])}% … ${sgn(r[3])}%</b> (${p(r[1])} – ${p(r[3])}) · крайно ${sgn(r[0])}% … ${sgn(r[4])}%${dir}</div>
+      </div>`;
+    }).join('');
+    const extra = o.key === 'shutdown' ? '' : `<div class="sub">База: ${Object.values(o.assets)[0].basis}.</div>`;
+    return `<div class="card">
+      <div class="when"><span>${o.time_bg} (София)</span><span class="count" data-at="${o.at_utc}">${countdown(o.at_utc)}</span></div>
+      <h3>${o.title}</h3>
+      <div class="note">${o.note}</div>
+      ${rows}${extra}
+    </div>`;
+  }).join('');
+  setInterval(() => document.querySelectorAll('[data-at]').forEach(el => el.textContent = countdown(el.dataset.at)), 30000);
+
+  // Findings
+  $('#findings').innerHTML = S.findings_top.map(f =>
+    `<li>${badge(f.q)}${f.text}<div class="meta">${f.n} случая</div></li>`).join('');
+
+  // Intraday
+  const ID = S.intraday, names = {btc: 'Биткойн', gold: 'Злато', es: 'S&P 500 (фючърс)', eurusd: 'EUR/USD'};
+  let h = '<tr><th></th><th>Fed: 1-ви час</th><th>продължава</th><th>CPI: 1-ви час</th><th>продължава</th></tr>';
+  for (const a of Object.keys(ID)) {
+    const f = ID[a].fomc || {}, c = ID[a].cpi || {};
+    h += `<tr><td>${names[a] || a}</td><td>${f.first_ratio ?? '—'}× (${f.n ?? 0})</td><td>${f.follow_share != null ? Math.round(f.follow_share * 100) + '%' : '—'}</td>
+          <td>${c.first_ratio ?? '—'}× (${c.n ?? 0})</td><td>${c.follow_share != null ? Math.round(c.follow_share * 100) + '%' : '—'}</td></tr>`;
+  }
+  $('#intraday').innerHTML = h + '<tr><td colspan="5" class="sub" style="text-align:left">„×“ = колко пъти първият час е по-голям от обикновен час. В скоби — брой случаи.</td></tr>';
+
+  // Correlations: selected pairs, ordinary vs Fed vs CPI days
+  const C = S.corr, idx = (blk, a) => blk.cols.indexOf(a);
+  const get = (blk, a, b) => { const i = idx(blk, a), j = idx(blk, b); return i < 0 || j < 0 ? null : blk.m[i][j]; };
+  const pairs = [['btc', 'spx', 'Биткойн ↔ S&P 500'], ['gold', 'dxy', 'Злато ↔ Долар'], ['gold', 'y5', 'Злато ↔ 5-год. лихва'],
+                 ['btc', 'dxy', 'Биткойн ↔ Долар'], ['btc', 'gold', 'Биткойн ↔ Злато'], ['eurusd', 'dxy', 'EUR/USD ↔ Долар']];
+  let ch = `<tr><th></th><th>обикновен ден</th><th>ден на Fed</th><th>ден на CPI</th></tr>`;
+  for (const [a, b, lab] of pairs) {
+    const v = [get(C.base, a, b), get(C.fomc, a, b), get(C.cpi, a, b)];
+    ch += `<tr><td>${lab}</td>${v.map(x => `<td class="cell" style="background:${x == null ? 'transparent' : divColor(x)}">${x == null ? '—' : sgn(x, 2)}</td>`).join('')}</tr>`;
+  }
+  $('#corr').innerHTML = ch + `<tr><td colspan="4" class="sub" style="text-align:left">Дни: обикновени ${C.base.n}, Fed ${C.fomc.n}, CPI ${C.cpi.n}. Златото на Fed е мерено до затварянето на следващия ден.</td></tr>`;
+
+  // Shutdowns
+  let sh = '<tr><th>Shutdown</th><th>Биткойн</th><th>Злато</th><th>S&P 500</th><th>EUR/USD</th></tr>';
+  for (const c of S.shutdowns) {
+    const cell = a => c.moves[a] ? `${sgn(c.moves[a].whole)}%<br><span class="sub" style="font-size:11px;white-space:nowrap">д.1: ${sgn(c.moves[a].first_day)}%</span>` : '—';
+    sh += `<tr><td>${c.start.split('-').reverse().join('.')}<br><span class="sub">${c.label}</span></td><td>${cell('btc')}</td><td>${cell('gold')}</td><td>${cell('spx')}</td><td>${cell('eurusd')}</td></tr>`;
+  }
+  $('#shut').innerHTML = sh + '<tr><td colspan="5" class="sub" style="text-align:left">Голямото число е движението за целия shutdown, „д.1“ — първият ден. Шест случая не стигат за правило.</td></tr>';
+
+  // FOMC list
+  const KIND = {hike: 'повишение', cut: 'понижение', hold: 'без промяна'};
+  $('#fomclist').innerHTML = '<tr><th>Дата</th><th>Решение</th><th>Горна граница</th></tr>' +
+    S.fomc_list.slice().reverse().map(e => `<tr><td>${e.date.split('-').reverse().join('.')}${e.sep ? ' *' : ''}</td><td>${KIND[e.kind]}${e.change_bp ? ' ' + (e.change_bp > 0 ? '+' : '') + e.change_bp + ' б.т.' : ''}</td><td>${fmt(e.hi, 2)}%</td></tr>`).join('') +
+    '<tr><td colspan="3" class="sub" style="text-align:left">* заседание с икономически прогнози</td></tr>';
+
+  document.querySelectorAll('[data-tip]').forEach(el => {
+    el.addEventListener('mousemove', e => showTip(e, el.dataset.tip));
+    el.addEventListener('mouseleave', hideTip);
+    el.addEventListener('click', e => showTip(e, el.dataset.tip));
+  });
+}).catch(e => { $('#upcoming').innerHTML = `<div class="card err">Данните не се заредиха: ${e}</div>`; });
+</script>
+</body>
+</html>
