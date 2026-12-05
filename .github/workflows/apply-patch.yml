@@ -1,0 +1,25 @@
+name: apply-patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply patches/*.diff
+        run: |
+          set -e
+          ls patches/*.diff
+          for p in patches/*.diff; do
+            git apply --verbose "$p" 2>&1 | tee -a patches/apply.log
+            git rm -q "$p"
+          done
+      - name: commit
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "apply patch $(date -u +%F_%H%M)" || echo "no changes"
+          git push
