@@ -1,10 +1,11 @@
 {
- "fetched": "2026-12-05 17:08 UTC",
+ "fetched": "2026-12-05 17:43 UTC",
  "files": [
   "bls_cpi_archive.html",
   "bls_cpi_schedule.html",
   "cpi_core.csv",
   "cpi_cpi.csv",
+  "dh_gold_monthly.csv",
   "fetch.log",
   "fomc_2014.html",
   "fomc_2015.html",
@@ -33,6 +34,7 @@
   "yh_oil_1d.csv",
   "yh_silver_1d.csv",
   "yh_spx_1d.csv",
+  "yh_spx_long_1d.csv",
   "yh_tnx_1d.csv",
   "yh_vix_1d.csv"
  ]
