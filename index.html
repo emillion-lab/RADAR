@@ -404,7 +404,10 @@ function cyclePath(A) {
 function drawNow() {
   const A = SC.assets[asset], N = A.now, open = A.phases[A.phases.length - 1];
   const P = livePx(asset);
-  $('#nowLabel').innerHTML = P.live ? `${A.label} · <span class="live"></span>${tr('на живо', 'live')} · ${ago(P.at)}` : `${A.label} · ${dmy(A.last_date)}`;
+  // markets closed (weekend, night): say "last price", not "live"
+  const fresh = P.live && Date.now() - new Date(P.at) < 2 * 36e5;
+  $('#nowLabel').innerHTML = fresh ? `${A.label} · <span class="live"></span>${tr('на живо', 'live')} · ${ago(P.at)}`
+    : P.live ? `${A.label} · ${tr('последна цена', 'last price')} · ${ago(P.at)}` : `${A.label} · ${dmy(A.last_date)}`;
   $('#nowPrice').textContent = fmt(P.p, PD[asset]);
   const word = open && open.provisional ? (open.kind === 'up' ? tr(' от вероятното дъно', ' since the likely bottom') : tr(' от вероятния връх', ' since the likely top')) : tr(' от', ' since');
   $('#nowPill').innerHTML = open ? `<span class="pill ${open.kind}">${open.kind === 'up' ? tr('▲ ръст', '▲ rising') : tr('▼ спад', '▼ falling')}${word} ${dmy(open.from)} (${sgn(open.chg, 0)}%)</span>` : '';
