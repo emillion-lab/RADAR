@@ -106,6 +106,16 @@ try:
         except Exception as e:  # noqa: BLE001
             log(f'FAIL yahoo 1d {t} {e}')
         time.sleep(1)
+    # long history for the cycle scale (S&P 500 since 1950)
+    for t, name, start in [('^GSPC', 'spx_long', '1950-01-01')]:
+        try:
+            df = yh(t, start=start, interval='1d')
+            if df is None or df.empty:
+                raise RuntimeError('empty')
+            df[['Close']].to_csv(f'{OUT}/yh_{name}_1d.csv')
+            log(f'OK   yahoo long {t} rows={len(df)}')
+        except Exception as e:  # noqa: BLE001
+            log(f'FAIL yahoo long {t} {e}')
     for t, name in HOURLY:
         try:
             df = yh(t, period='729d', interval='1h')
@@ -219,5 +229,13 @@ for sid, short in SERIES.items():
             log(f'OK   dbnomics {sid} {len(pairs)}')
         except Exception as e:  # noqa: BLE001
             log(f'FAIL dbnomics {sid} {e}')
+
+# 5) Gold: long monthly history (monthly averages since 1833) for the cycle scale
+try:
+    d = get('https://raw.githubusercontent.com/datasets/gold-prices/main/data/monthly.csv', tries=2, timeout=40)
+    save('dh_gold_monthly.csv', d)
+    log(f'OK   dh_gold_monthly.csv {len(d)}b')
+except Exception as e:  # noqa: BLE001
+    log(f'FAIL dh_gold_monthly.csv {e}')
 
 log('done')
