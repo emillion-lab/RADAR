@@ -308,12 +308,29 @@ def main():
         m, last, last_date = monthly(a)
         ser = fine(a, m)
         piv, trend, run_i = zigzag(ser, cfg['zz'])
+        # A turn that has gone at least half the threshold is shown as a provisional
+        # cycle point, so a -64% bitcoin is not called "still rising" for lack of 1%.
+        prov = None
+        if piv:
+            last_i, last_t = piv[-1]
+            seg = ser.values[last_i:]
+            if last_t == 'trough':
+                j = last_i + int(np.argmax(seg))
+                if j < len(ser) - 1 and ser.iloc[-1] <= ser.iloc[j] * (1 - cfg['zz'] / 2):
+                    prov = (j, 'peak')
+            else:
+                j = last_i + int(np.argmin(seg))
+                if j < len(ser) - 1 and ser.iloc[-1] >= ser.iloc[j] * (1 + cfg['zz'] / 2):
+                    prov = (j, 'trough')
+        if prov:
+            piv = piv + [prov]
         months_ahead = list(pd.date_range(m.index[-1] + pd.offsets.MonthBegin(1), END, freq='MS'))
         an = analogs(ser, m, cfg['tol'], months_ahead, cfg['an_from'])
         corr = corridor(an['list'], float(ser.iloc[-1]), months_ahead)
         paths = analog_paths(an['list'], float(ser.iloc[-1]), months_ahead)
         # phases between pivots, plus the running one
         pts = [(ser.index[i], float(ser.iloc[i]), t) for i, t in piv]
+        prov_d = ser.index[prov[0]] if prov else None
         phases = []
         for (d0, v0, t0), (d1, v1, t1) in zip(pts, pts[1:]):
             phases.append({'from': d0.strftime('%Y-%m-%d'), 'to': d1.strftime('%Y-%m-%d'), 'kind': 'up' if t0 == 'trough' else 'down',
@@ -322,13 +339,15 @@ def main():
             d0, v0, t0 = pts[-1]
             phases.append({'from': d0.strftime('%Y-%m-%d'), 'to': ser.index[-1].strftime('%Y-%m-%d'),
                            'kind': 'up' if t0 == 'trough' else 'down', 'chg': round((ser.iloc[-1] / v0 - 1) * 100, 1),
-                           'months': round((ser.index[-1] - d0).days / 30.44), 'open': True})
+                           'months': round((ser.index[-1] - d0).days / 30.44), 'open': True,
+                           'provisional': bool(prov_d is not None and d0 == prov_d)})
         hist = [[d.strftime('%Y-%m'), round(float(v), 2)] for d, v in m.items()]
         for x in an['list']:
             x.pop('fwd')
         out['assets'][a] = {
             'label': cfg['label'], 'last': round(last, 2), 'last_date': str(pd.Timestamp(last_date).date()),
-            'history': hist, 'pivots': [{'d': d.strftime('%Y-%m-%d'), 'v': round(v, 2), 't': t} for d, v, t in pts],
+            'history': hist, 'pivots': [{'d': d.strftime('%Y-%m-%d'), 'v': round(v, 2), 't': t, 'prov': bool(prov_d is not None and d == prov_d)}
+                                        for d, v, t in pts],
             'phases': phases, 'now': {k: v for k, v in an.items() if k != 'list'}, 'analogs': an['list'],
             'corridor': [c for c in corr if c], 'paths': paths, 'cycles': cycles_overlay(ser, piv), 'zz': cfg['zz'],
             'past_cycles': [c for c in past_cycles(ser, piv) if c['top'] < an['peak_date']],
