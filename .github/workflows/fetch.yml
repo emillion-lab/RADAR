@@ -22,6 +22,8 @@ jobs:
         run: timeout 900 python fetch.py || echo "fetch stopped or failed"
       - name: analyze
         run: python analyze.py 2>&1 | tee data/analyze.log
+      - name: cycle scale
+        run: python scale.py 2>&1 | tee data/scale.log
       - name: commit data
         if: always()
         run: |
