@@ -17,57 +17,62 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
-         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+         font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 860px; margin: 0 auto; padding: 14px 12px 60px; }
   .brand { text-align: center; color: var(--gold); letter-spacing: 6px; font-size: 12px; margin-top: 6px; }
-  h1 { text-align: center; font: 400 26px/1.2 Georgia, "Times New Roman", serif; color: var(--gold); margin: 6px 0 2px; }
-  .lead { text-align: center; color: var(--text2); font-size: 13px; }
-  h2 { font-size: 17px; margin: 26px 0 8px; }
-  h3 { font-size: 15px; margin: 0 0 6px; }
-  .sub { color: var(--text2); font-size: 13px; }
+  h1 { text-align: center; font: 400 30px/1.2 Georgia, "Times New Roman", serif; color: var(--gold); margin: 6px 0 2px; }
+  .lead { text-align: center; color: var(--text2); font-size: 15px; }
+  h2 { font-size: 21px; margin: 28px 0 8px; }
+  h3 { font-size: 18px; margin: 0 0 6px; }
+  .sub { color: var(--text2); font-size: 15px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 10px 0; }
   .tabs, .chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
   .tabs button, .chips button { background: var(--card); color: var(--text2); border: 1px solid var(--line);
     border-radius: 10px; padding: 8px 14px; font: inherit; cursor: pointer; }
   .tabs button.on, .chips button.on { color: var(--gold); border-color: var(--gold); }
   .now { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
-  .now .big { font: 400 34px/1 Georgia, serif; color: var(--gold); }
-  .now .side { text-align: right; font-size: 13px; color: var(--text2); }
-  .now .side b { color: var(--text); font-size: 16px; }
-  .pill { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 13px; margin-top: 6px; }
+  .now .big { font: 400 42px/1 Georgia, serif; color: var(--gold); }
+  .now .side { text-align: right; font-size: 15px; color: var(--text2); }
+  .now .side b { color: var(--text); font-size: 18px; }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 10px; font-size: 15px; margin-top: 6px; }
   .pill.down { background: rgba(235,98,99,.15); color: #f08a8a; }
   .pill.up { background: rgba(10,172,35,.15); color: #57d36a; }
   svg { display: block; width: 100%; height: auto; }
-  svg text { font: 17px system-ui, sans-serif; fill: var(--text2); }
-  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text2); margin-top: 6px; justify-content: center; }
+  svg text { font: 20px system-ui, sans-serif; fill: var(--text2); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--text2); margin-top: 6px; justify-content: center; }
   .sw { display: inline-block; width: 16px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
   .swd { display: inline-block; width: 16px; border-top: 2px dashed; vertical-align: middle; margin-right: 5px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-  th, td { padding: 6px 4px; text-align: right; border-top: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 3px; text-align: right; border-top: 1px solid var(--line); }
   th:first-child, td:first-child { text-align: left; }
   th { color: var(--text2); font-weight: 500; }
   tr.cur td { color: var(--gold); }
   .pos { color: #57d36a; } .neg { color: #f08a8a; }
-  .row2 { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .row2 { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 16px; }
   .row2:first-child { border-top: 0; }
-  .yearbox .yr { font: 400 40px/1 Georgia, serif; color: var(--gold); }
+  .yearbox .yr { font: 400 46px/1 Georgia, serif; color: var(--gold); }
   input[type=range] { width: 100%; accent-color: #d9b45a; }
-  .ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--text2); }
-  ul.facts { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
-  .warnbox { border-left: 3px solid var(--warn); padding: 8px 12px; background: #1f1c14; border-radius: 6px; font-size: 13px; }
-  #tip { position: fixed; pointer-events: none; background: #000e; border: 1px solid var(--line); padding: 6px 8px; border-radius: 6px; font-size: 12px; display: none; z-index: 9; max-width: 240px; }
+  .ticks { display: flex; justify-content: space-between; font-size: 13px; color: var(--text2); }
+  ul.facts { margin: 6px 0 0; padding-left: 20px; font-size: 16px; } ul.facts li { margin: 4px 0; }
+  .warnbox { border-left: 3px solid var(--warn); padding: 8px 12px; background: #1f1c14; border-radius: 6px; font-size: 15px; }
+  #tip { position: fixed; pointer-events: none; background: #000e; border: 1px solid var(--line); padding: 6px 8px; border-radius: 6px; font-size: 15px; display: none; z-index: 9; max-width: 260px; }
   .hidden { display: none; }
   /* week tab */
   .when { color: var(--text2); font-size: 13px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .count { color: var(--text); font-variant-numeric: tabular-nums; }
-  .note { color: var(--text2); font-size: 13px; margin: 6px 0 10px; }
+  .note { color: var(--text2); font-size: 15px; margin: 6px 0 10px; }
   .row { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
-  .name { font-weight: 600; font-size: 14px; } .name small { display: block; font-weight: 400; color: var(--text2); font-size: 12px; }
-  .nums { grid-column: 1 / -1; font-size: 13px; color: var(--text2); font-variant-numeric: tabular-nums; } .nums b { color: var(--text); }
+  .name { font-weight: 600; font-size: 16px; } .name small { display: block; font-weight: 400; color: var(--text2); font-size: 14px; }
+  .nums { grid-column: 1 / -1; font-size: 15px; color: var(--text2); font-variant-numeric: tabular-nums; } .nums b { color: var(--text); }
   .badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 9px; border: 1px solid; margin-right: 6px; white-space: nowrap; }
   .b-good { color: var(--good); border-color: var(--good); } .b-warn { color: var(--warn); border-color: var(--warn); } .b-ser { color: var(--serious); border-color: var(--serious); }
-  ul.find { list-style: none; padding: 0; margin: 0; } ul.find li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; } ul.find li:first-child { border-top: 0; }
+  ul.find { list-style: none; padding: 0; margin: 0; } ul.find li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 16px; } ul.find li:first-child { border-top: 0; }
   td.cell { border-radius: 4px; }
+  td small, .pr { display: block; color: var(--text2); font-size: 13px; }
+  tr.click { cursor: pointer; } tr.click:active, tr.sel td { background: rgba(217,180,90,.12); }
+  .calc { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .calc input { flex: 1 1 140px; font: inherit; font-size: 18px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: #0f1216; color: var(--text); }
+  .hint { color: var(--gold); font-size: 14px; }
 </style>
 </head>
 <body>
@@ -96,6 +101,12 @@
       <div class="legend"><span><span class="sw" style="background:var(--gold)"></span>лихва на Fed (горна граница)</span><span>● повишение</span><span style="color:var(--c1)">● понижение</span><span><span class="sw" style="background:#555;height:8px"></span>shutdown</span></div>
     </div>
 
+    <div class="card">
+      <h3>Ами ако цената стане…</h3>
+      <div class="calc"><input id="target" type="number" inputmode="decimal" placeholder="въведи цена"><span class="hint">ще се появи като линия на графиката</span></div>
+      <div id="calcOut" class="sub" style="margin-top:8px"></div>
+    </div>
+
     <h2>Къде сме в цикъла</h2>
     <div class="card" id="cycleCard"></div>
 
@@ -108,6 +119,7 @@
 
     <h2>Подобни моменти в миналото</h2>
     <div class="sub" id="anSub"></div>
+    <div class="hint">Докосни ред, за да видиш този път на графиката горе.</div>
     <div class="card"><table id="anTable"></table></div>
 
     <h2>Година по година</h2>
@@ -158,7 +170,7 @@ function showTip(x, y, html) { tip.innerHTML = html; tip.style.display = 'block'
 function hideTip() { tip.style.display = 'none'; }
 const t = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, (m || 1) - 1, d || 15); };
 
-let SC = null, ST = null, asset = 'btc', range = '2010';
+let SC = null, ST = null, asset = 'btc', range = '2010', hl = null, hlCycle = null, target = null;
 
 function niceLogTicks(lo, hi) {
   const out = [];
@@ -186,7 +198,7 @@ function placeLabels(svg, labels, top, bottom) {
 function drawMain() {
   const A = SC.assets[asset], svg = $('#main'); svg.innerHTML = '';
   const labels = [];
-  const W = 700, H = 400, L = 78, R = 118, T = 14, B = 34;
+  const W = 700, H = 400, L = 78, R = 140, T = 14, B = 34;
   const first = range === 'all' ? A.history[0][0] : '2010-01';
   const x0 = t(first), x1 = t('2030-12');
   const hist = A.history.filter(p => t(p[0]) >= x0);
@@ -194,6 +206,7 @@ function drawMain() {
   const many = A.corridor.length && A.corridor[0].n >= 5;
   const corr = A.corridor.filter(c => c.n >= (many ? 5 : 2));
   let vals = hist.map(p => p[1]).concat([A.last]);
+  if (target) vals.push(target);
   if (many) corr.forEach(c => vals.push(c.lo, c.hi)); else A.paths.forEach(p => p.path.forEach(q => vals.push(q[1])));
   (A.depthLevels || []).forEach(d => vals.push(d.v));
   let lo = Math.min(...vals) * 0.8, hi = Math.max(...vals) * 1.25;
@@ -234,10 +247,24 @@ function drawMain() {
       if (!p.path.length) return;
       const q = [[today, A.last]].concat(p.path);
       const col = cols[i % cols.length];
-      el(svg, 'path', {d: 'M' + q.map(r => `${X(r[0])},${Y(r[1])}`).join('L'), fill: 'none', stroke: col, 'stroke-width': 2.5, 'stroke-dasharray': '7 5'});
+      const on = !hl || hl === p.from;
+      el(svg, 'path', {d: 'M' + q.map(r => `${X(r[0])},${Y(r[1])}`).join('L'), fill: 'none', stroke: col, 'stroke-width': hl === p.from ? 4 : 2.5, 'stroke-dasharray': '7 5', opacity: on ? 1 : 0.25});
       const e = q[q.length - 1];
       labels.push({x: X(e[0]) + 6, y: Y(e[1]), col, text: 'като ' + p.from.slice(0, 4)});
     });
+  }
+  // the analog picked in the table, also when the corridor is drawn as percentiles
+  if (many && hl) {
+    const p = A.paths.find(x => x.from === hl);
+    if (p && p.path.length) {
+      const q = [[today, A.last]].concat(p.path);
+      el(svg, 'path', {d: 'M' + q.map(r => `${X(r[0])},${Y(r[1])}`).join('L'), fill: 'none', stroke: 'var(--gold)', 'stroke-width': 3.5});
+      const e = q[q.length - 1]; labels.push({x: X(e[0]) + 6, y: Y(e[1]), col: 'var(--gold)', text: 'като ' + hl.slice(0, 4)});
+    }
+  }
+  if (target && target > lo && target < hi) {
+    el(svg, 'line', {x1: L, x2: W - R, y1: Y(target), y2: Y(target), stroke: 'var(--gold)', 'stroke-width': 2, 'stroke-dasharray': '10 4'});
+    labels.push({x: W - R + 6, y: Y(target), col: 'var(--gold)', text: short(target)});
   }
   // depth levels (if the fall reaches the depth of past cycles)
   (A.depthLevels || []).forEach(d => {
@@ -280,7 +307,10 @@ function drawMain() {
       html += ps.length ? ps.map(q => `като ${q[0]}: ${fmt(q[1])}`).join('<br>') : 'няма аналог за тази дата'; }
     showTip(ev.clientX, ev.clientY, html);
   };
-  hit.addEventListener('mousemove', onMove); hit.addEventListener('click', onMove);
+  hit.addEventListener('mousemove', onMove);
+  hit.addEventListener('click', ev => { onMove(ev); const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W;
+    const yy = new Date(x0 + (px - L) / (W - L - R) * (x1 - x0)).getUTCFullYear();
+    if (yy >= 2010 && yy <= 2030) { slider.value = yy; drawYear(yy); } });
   hit.addEventListener('mouseleave', () => { hideTip(); cross.setAttribute('visibility', 'hidden'); });
   $('#mainLegend').innerHTML = `<span><span class="sw" style="background:var(--hist)"></span>история (месечно средно)</span>` +
     (many ? `<span><span class="swd" style="border-color:var(--opt)"></span>оптимистичен (75%)</span><span><span class="swd" style="border-color:var(--mid)"></span>среден</span><span><span class="swd" style="border-color:var(--pes)"></span>песимистичен (25%)</span><span><span class="sw" style="background:var(--band);height:8px"></span>90% от аналозите</span>`
@@ -332,8 +362,9 @@ function drawCycleCard() {
   let h = '';
   if (C.length) {
     h += `<table><tr><th>Връх</th><th>спад до дъното</th><th>месеци надолу</th><th>до нов връх</th></tr>`;
-    h += C.slice(-6).map(c => `<tr><td>${dmy(c.top)}</td><td>${pc(c.depth)}</td><td>${fmt(c.months_down, 0)}</td><td>${c.months_to_new_high == null ? '—' : fmt(c.months_to_new_high, 0) + ' мес.'}</td></tr>`).join('');
-    h += `<tr class="cur"><td>сега: ${dmy(N.peak_date)}</td><td>${sgn(N.dd, 0)}% засега</td><td>${fmt(N.since_months, 0)} засега</td><td>?</td></tr></table>`;
+    h += C.slice(-6).map(c => `<tr class="click${hlCycle === c.top ? ' sel' : ''}" data-top="${c.top}"><td>${dmy(c.top)}<small>${fmt(c.top_v)}</small></td><td>${pc(c.depth)}<small>дъно ${fmt(c.bottom_v)}</small></td><td>${fmt(c.months_down, 0)}</td><td>${c.months_to_new_high == null ? '—' : fmt(c.months_to_new_high, 0) + ' мес.'}</td></tr>`).join('');
+    h += `<tr class="cur"><td>сега: ${dmy(N.peak_date)}<small>${fmt(N.peak)}</small></td><td>${sgn(N.dd, 0)}% засега<small>днес ${fmt(A.last)}</small></td><td>${fmt(N.since_months, 0)} засега</td><td>?</td></tr></table>
+      <div class="hint">Докосни минал връх, за да го видиш в графиката „Циклите един върху друг“.</div>`;
     const depths = C.slice(-3).map(c => c.depth), mdown = C.slice(-3).map(c => c.months_down);
     const med = a => { const b = a.slice().sort((x, y) => x - y), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
     const avgD = med(depths), avgM = med(mdown);
@@ -348,6 +379,9 @@ function drawCycleCard() {
   }
   if (asset === 'btc') h += `<p class="sub">Биткойн досега е стигал върха си около 17–18 месеца след халвинга и дъното — около 12 месеца след върха. Следващият халвинг се очаква около април 2028.</p>`;
   $('#cycleCard').innerHTML = h;
+  document.querySelectorAll('#cycleCard tr.click').forEach(tr => tr.onclick = () => {
+    hlCycle = hlCycle === tr.dataset.top ? null : tr.dataset.top; drawCycleCard(); drawOverlay();
+    if (hlCycle) $('#overlay').scrollIntoView({behavior: 'smooth', block: 'center'}); });
 }
 
 function drawStory() {
@@ -378,7 +412,8 @@ function drawOverlay() {
   let ci = 0;
   A.cycles.forEach(c => {
     const col = c.current ? 'var(--cur)' : cols[ci++ % 3];
-    el(svg, 'path', {d: 'M' + c.path.map((v, k) => `${X(k)},${Y(v)}`).join('L'), fill: 'none', stroke: col, 'stroke-width': c.current ? 4 : 2.5});
+    const pick = hlCycle && c.peak.slice(0, 7) === hlCycle.slice(0, 7);
+    el(svg, 'path', {d: 'M' + c.path.map((v, k) => `${X(k)},${Y(v)}`).join('L'), fill: 'none', stroke: col, 'stroke-width': c.current || pick ? 4.5 : 2.5, opacity: !hlCycle || pick || c.current ? 1 : 0.25});
     const k = c.path.length - 1;
     el(svg, 'text', {x: X(k) + 4, y: Y(c.path[k]) + 4, style: `fill:${col}`}, c.current ? 'сега' : c.peak.slice(0, 4));
     leg += `<span><span class="sw" style="background:${col}"></span>${c.current ? 'сегашен цикъл' : 'връх ' + dmy(c.peak)}</span>`;
@@ -390,9 +425,32 @@ function drawAnalogs() {
   const A = SC.assets[asset], N = A.now;
   $('#anSub').innerHTML = `Моменти${A.an_from > '1951' ? ' след ' + A.an_from.slice(0, 4) : ''} със спад около ${fmt(N.dd, 0)}% (±${fmt(N.tol_used, 0)}) около ${fmt(N.since_months, 0)} мес. след върха. Какво е станало после (без пренасяне към днешната нервност):`;
   const L = A.analogs;
-  $('#anTable').innerHTML = `<tr><th>Дата</th><th>спад</th><th>+1 г.</th><th>+2 г.</th><th>+3 г.</th><th>най-ниско до 2 г.</th></tr>` +
-    L.map(a => `<tr><td>${dmy(a.date)}</td><td>${fmt(a.dd, 0)}%</td><td>${pc(a.r12)}</td><td>${pc(a.r24)}</td><td>${pc(a.r36)}</td><td>${a.worst24 == null ? '—' : a.worst24 > -1 ? 'не падна' : pc(a.worst24)}</td></tr>`).join('') +
-    (L.length < 5 ? `<tr><td colspan="6" class="sub" style="text-align:left">Само ${L.length} подобни момента — коридорът е много несигурен.</td></tr>` : '');
+  $('#anTable').innerHTML = `<tr><th>Дата</th><th>+1 г.</th><th>+2 г.</th><th>+3 г.</th><th>най-ниско до 2 г.</th></tr>` +
+    L.map(a => { const P = (A.paths.find(p => p.from === a.date) || {path: []}).path;
+      const pr = k => P[k - 1] ? `<small>${fmt(P[k - 1][1])}</small>` : '';
+      return `<tr class="click${hl === a.date ? ' sel' : ''}" data-d="${a.date}"><td>${dmy(a.date)}<small>спад ${fmt(a.dd, 0)}%</small></td><td>${pc(a.r12)}${pr(12)}</td><td>${pc(a.r24)}${pr(24)}</td><td>${pc(a.r36)}${pr(36)}</td><td>${a.worst24 == null ? '—' : a.worst24 > -1 ? 'не падна' : pc(a.worst24)}</td></tr>`; }).join('') +
+    `<tr><td colspan="5" class="sub" style="text-align:left">Процентът е какво е станало тогава. Цената под него е днешната цена, пренесена по същия път, но смалена до днешната нервност на пазара — същото като линиите на графиката.</td></tr>` +
+    (L.length < 5 ? `<tr><td colspan="5" class="sub" style="text-align:left">Само ${L.length} подобни момента — коридорът е много несигурен.</td></tr>` : '');
+  bindAnalogs();
+}
+
+function bindAnalogs() {
+  document.querySelectorAll('#anTable tr.click').forEach(tr => tr.onclick = () => {
+    hl = hl === tr.dataset.d ? null : tr.dataset.d; drawAnalogs(); drawMain();
+    if (hl) $('#main').scrollIntoView({behavior: 'smooth', block: 'center'}); });
+}
+
+function drawCalc() {
+  const A = SC.assets[asset], out = $('#calcOut');
+  if (!target) { out.innerHTML = `Сега: <b>${fmt(A.last)}</b>. Върхът: ${fmt(A.now.peak)}.`; return; }
+  const fromNow = (target / A.last - 1) * 100, fromTop = (target / A.now.peak - 1) * 100;
+  let h = `${fmt(target)} е ${pc(fromNow, 1)} от днес и ${pc(fromTop, 1)} от върха.`;
+  const sc = (A.story && A.story.scenarios) || [];
+  if (sc.length) { const near = sc.slice().sort((a, b) => Math.abs(a.level - target) - Math.abs(b.level - target))[0];
+    h += ` Най-близо е до <b>${near.name.toLowerCase()}</b> сценарий (${fmt(near.level)}).`; }
+  const pcs = A.past_cycles.slice(-3).filter(c => A.now.peak * (1 + c.depth / 100) <= target);
+  if (fromTop < 0 && A.past_cycles.length) h += pcs.length ? ` Толкова дълбоко или по-дълбоко са падали ${pcs.length} от последните ${Math.min(3, A.past_cycles.length)} цикъла.` : ` Никой от последните ${Math.min(3, A.past_cycles.length)} цикъла не е падал толкова.`;
+  out.innerHTML = h;
 }
 
 function drawYear(y) {
@@ -406,8 +464,9 @@ function drawYear(y) {
     if (!SC.assets[a]) continue;
     const v = Y.assets[a], lab = SC.assets[a].label;
     if (!v) { h += `<div class="row2"><span>${lab}</span><span class="sub">няма данни</span></div>`; continue; }
+    if (future && v.n >= 2) { h += `<div class="row2"><span>${lab}</span><span style="text-align:right"><span class="neg">${fmt(v.pes)}</span> · ${fmt(v.mid)} · <span class="pos">${fmt(v.opt)}</span><span class="pr">${sgn((v.pes / SC.assets[a].last - 1) * 100, 0)}% · ${sgn((v.mid / SC.assets[a].last - 1) * 100, 0)}% · ${sgn((v.opt / SC.assets[a].last - 1) * 100, 0)}% от днес (${v.n})</span></span></div>`; continue; }
     if (future) h += v.n < 2 ? `<div class="row2"><span>${lab}</span><span class="sub">твърде малко аналози</span></div>` : `<div class="row2"><span>${lab}</span><span><span class="neg">${fmt(v.pes)}</span> · ${fmt(v.mid)} · <span class="pos">${fmt(v.opt)}</span> <span class="sub">(${v.n})</span></span></div>`;
-    else h += `<div class="row2"><span>${lab}</span><span>${pc(v.chg)} → ${fmt(v.end)} <span class="sub">най-голям спад ${fmt(v.maxdd, 0)}%</span></span></div>`;
+    else h += `<div class="row2"><span>${lab}</span><span style="text-align:right">${pc(v.chg)} → <b>${fmt(v.end)}</b><span class="pr">най-голям спад в годината ${fmt(v.maxdd, 0)}%</span></span></div>`;
   }
   if (future) h += `<div class="sub" style="margin-top:4px">песимистичен · среден · оптимистичен (брой аналози)</div>`;
   if (Y.fed && (Y.fed.end != null)) h += `<div class="row2"><span>Лихва на Fed (края)</span><span>${fmt(Y.fed.end, 2)}%${Y.fed.bp ? ' (' + sgn(Y.fed.bp, 0) + ' б.т.)' : ''}</span></div>`;
@@ -419,7 +478,8 @@ function drawYear(y) {
 function renderScale() {
   for (const a in SC.assets) cyclePath(SC.assets[a]);
   $('#chips').innerHTML = Object.entries(SC.assets).map(([k, A]) => `<button data-a="${k}" class="${k === asset ? 'on' : ''}">${A.label}</button>`).join('');
-  document.querySelectorAll('#chips button').forEach(b => b.onclick = () => { asset = b.dataset.a; renderScale(); });
+  document.querySelectorAll('#chips button').forEach(b => b.onclick = () => { asset = b.dataset.a; hl = hlCycle = target = null; $('#target').value = ''; renderScale(); });
+  drawCalc();
   drawNow(); drawMain(); drawCycleCard(); drawStory(); drawOverlay(); drawAnalogs();
 }
 
@@ -472,6 +532,7 @@ $('#t-week').onclick = () => { $('#week').classList.remove('hidden'); $('#scale'
 $('#r-2010').onclick = () => { range = '2010'; $('#r-2010').classList.add('on'); $('#r-all').classList.remove('on'); drawMain(); };
 $('#r-all').onclick = () => { range = 'all'; $('#r-all').classList.add('on'); $('#r-2010').classList.remove('on'); drawMain(); };
 const slider = $('#slider');
+$('#target').oninput = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); target = v > 0 ? v : null; drawCalc(); drawMain(); };
 slider.oninput = () => drawYear(+slider.value);
 setInterval(() => document.querySelectorAll('[data-at]').forEach(e => e.textContent = countdown(e.dataset.at)), 30000);
 
