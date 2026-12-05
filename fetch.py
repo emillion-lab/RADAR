@@ -70,7 +70,10 @@ def text_of(raw):
     t = raw.decode('utf-8', 'ignore')
     t = re.sub(r'(?is)<(script|style).*?</\1>', ' ', t)
     t = re.sub(r'<[^>]+>', ' ', t)
-    return re.sub(r'\s+', ' ', htmllib.unescape(t)).strip()
+    t = htmllib.unescape(t)
+    for ch in '‐‑‒–—−':
+        t = t.replace(ch, '-')
+    return re.sub(r'\s+', ' ', t.replace('\xa0', ' ')).strip()
 
 
 # 1) Yahoo via yfinance: daily since 2010, hourly for the last ~2 years
@@ -131,9 +134,21 @@ for name, url in pages.items():
     except Exception as e:  # noqa: BLE001
         log(f'FAIL {name} {e}')
 
-RANGE = re.compile(r'target range for the federal funds rate\s+(?:by\s+[\d/\- ]+percentage points?\s+)?'
-                   r'(?:at|to)\s+([\d][\d\-/]*|0)\s+to\s+([\d][\d\-/]*)\s+percent', re.I)
+RANGE = re.compile(r'target range for the federal funds rate\s*,?\s*(?:by\s+[\d/\- ]+percentage points?\s*,?\s*)?'
+                   r'(?:at|to|of)\s+(\d[\d\-/]*)\s+to\s+(\d[\d\-/]*)\s+percent', re.I)
 ACTION = re.compile(r'decided to (raise|lower|maintain|keep|reduce|increase)', re.I)
+
+
+def statement_body(txt):
+    i = txt.find('For release at')
+    body = txt[i if i >= 0 else 0:]
+    for end in ('Implementation Note', 'For media inquiries', 'Last Update'):
+        j = body.find(end)
+        if j > 0:
+            body = body[:j]
+    return body[:6000]
+
+
 rows = []
 for d8 in sorted(links):
     url = f'https://www.federalreserve.gov/newsevents/pressreleases/monetary{d8}a.htm'
@@ -144,7 +159,8 @@ for d8 in sorted(links):
         rows.append({'date': f'{d8[:4]}-{d8[4:6]}-{d8[6:]}', 'url': url,
                      'action': a.group(1).lower() if a else '',
                      'lo': m.group(1) if m else '', 'hi': m.group(2) if m else '',
-                     'snippet': txt[max(0, (m.start() if m else 0) - 160):(m.end() if m else 300)]})
+                     'snippet': txt[max(0, (m.start() if m else 0) - 160):(m.end() if m else 300)],
+                     'text': statement_body(txt)})
     except Exception as e:  # noqa: BLE001
         rows.append({'date': d8, 'url': url, 'action': 'ERROR', 'lo': '', 'hi': '', 'snippet': str(e)})
     time.sleep(0.3)
