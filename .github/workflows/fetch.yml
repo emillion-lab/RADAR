@@ -24,6 +24,10 @@ jobs:
         run: python analyze.py 2>&1 | tee data/analyze.log
       - name: cycle scale
         run: python scale.py 2>&1 | tee data/scale.log
+      - name: English texts (same numbers, data/*.en.json)
+        run: |
+          RADAR_LANG=en python analyze.py > data/analyze.en.log 2>&1
+          RADAR_LANG=en python scale.py > data/scale.en.log 2>&1
       - name: commit data
         if: always()
         run: |
