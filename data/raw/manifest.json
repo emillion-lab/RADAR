@@ -1,0 +1,32 @@
+{
+ "fetched": "2026-12-05 16:47 UTC",
+ "files": [
+  "fetch.log",
+  "fomc_2014.html",
+  "fomc_2015.html",
+  "fomc_2016.html",
+  "fomc_2017.html",
+  "fomc_2018.html",
+  "fomc_2019.html",
+  "fomc_2020.html",
+  "fomc_current.html",
+  "manifest.json",
+  "stooq_xauusd.csv",
+  "yh_btc_1d.csv",
+  "yh_btc_1h.csv",
+  "yh_dxy_1d.csv",
+  "yh_es_1d.csv",
+  "yh_es_1h.csv",
+  "yh_eth_1d.csv",
+  "yh_eth_1h.csv",
+  "yh_eurusd_1d.csv",
+  "yh_eurusd_1h.csv",
+  "yh_gold_1d.csv",
+  "yh_gold_1h.csv",
+  "yh_oil_1d.csv",
+  "yh_silver_1d.csv",
+  "yh_spx_1d.csv",
+  "yh_tnx_1d.csv",
+  "yh_vix_1d.csv"
+ ]
+}
