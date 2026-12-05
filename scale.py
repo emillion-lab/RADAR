@@ -1,0 +1,383 @@
+"""RADAR scale: long cycles, "where are we now" and optimistic/pessimistic corridors.
+
+Same idea as the gold scale in emillion-lab/2036, but computed from data:
+  * monthly averages per asset (BTC from 2014, gold from 1970, S&P 500 from 1950)
+  * zigzag pivots -> cycle peaks/troughs and rise/fall phases
+  * "now" = drawdown from the last high and months since it
+  * analogs = past moments with a similar drawdown at a similar distance from the high;
+    what happened after them gives the corridor up to 2030
+Writes data/scale.json.
+"""
+import json
+import os
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+
+RAW = 'data/raw'
+OUT = 'data'
+END = pd.Timestamp('2030-12-01')
+
+ASSETS = {
+    # zz: zigzag threshold (a reversal at least this big makes a new cycle point)
+    # tol: how close the drawdown of an analog must be; start: first month used
+    # an_from: analogs only from here on (BTC before 2017 was a tiny market with
+    # returns that cannot repeat at today's size)
+    'btc':  {'label': 'Биткойн', 'zz': 0.65, 'tol': 0.10, 'start': '2014-10-01', 'an_from': '2017-01-01'},
+    'gold': {'label': 'Злато', 'zz': 0.25, 'tol': 0.05, 'start': '1970-01-01', 'an_from': '1970-01-01'},
+    'spx':  {'label': 'S&P 500', 'zz': 0.20, 'tol': 0.025, 'start': '1950-01-01', 'an_from': '1950-01-01'},
+}
+
+SHUTDOWNS = [('2013-10-01', '2013-10-17', 16), ('2018-01-20', '2018-01-22', 3), ('2018-12-22', '2019-01-25', 35),
+             ('2025-10-01', '2025-11-12', 43), ('2026-01-31', '2026-02-03', 4), ('2026-02-14', '2026-04-30', 76)]
+
+# Only facts that are certain; the rest of the year notes are computed from the data.
+FACTS = {
+    2011: ['S&P понижава кредитния рейтинг на САЩ (август)'],
+    2012: ['Халвинг на биткойн (ноември)'],
+    2015: ['Fed вдига лихвата за първи път от 2006 г. (декември)'],
+    2016: ['Халвинг на биткойн (юли)'],
+    2020: ['Пандемия: Fed сваля лихвата до нула (март)', 'Халвинг на биткойн (май)'],
+    2024: ['САЩ одобряват борсови фондове за биткойн (януари)', 'Халвинг на биткойн (април)'],
+    2028: ['Следващ халвинг на биткойн — очаква се около април'],
+}
+
+
+def daily_close(fname):
+    p = os.path.join(RAW, fname)
+    if not os.path.exists(p):
+        return None
+    d = pd.read_csv(p)
+    s = pd.Series(pd.to_numeric(d['Close'], errors='coerce').values,
+                  index=pd.to_datetime(d.iloc[:, 0].astype(str).str[:10]))
+    return s[~s.index.duplicated(keep='last')].dropna().sort_index()
+
+
+def monthly(asset):
+    if asset == 'gold':
+        m = None
+        p = os.path.join(RAW, 'dh_gold_monthly.csv')
+        if os.path.exists(p):
+            g = pd.read_csv(p)
+            m = pd.Series(g['Price'].astype(float).values, index=pd.to_datetime(g['Date'] + '-01'))
+        d = daily_close('yh_gold_1d.csv')
+        dm = d.resample('MS').mean() if d is not None else None
+        if m is None:
+            m = dm
+        elif dm is not None:
+            m = pd.concat([m, dm[dm.index > m.index[-1]]])   # months the dataset does not have yet
+        last = d.iloc[-1] if d is not None else m.iloc[-1]
+    else:
+        d = daily_close('yh_spx_long_1d.csv') if asset == 'spx' else None
+        if d is None:
+            d = daily_close(f'yh_{asset}_1d.csv')
+        m = d.resample('MS').mean()
+        last = d.iloc[-1]
+    m = m[m.index >= ASSETS[asset]['start']].dropna()
+    return m, float(last), (d.index[-1] if d is not None else m.index[-1])
+
+
+def fine(asset, m):
+    """Daily closes where available (so crashes are not smoothed away), monthly before."""
+    if asset == 'gold':
+        d = daily_close('yh_gold_1d.csv')
+        return pd.concat([m[m.index < d.index[0]], d]).sort_index()
+    d = daily_close('yh_spx_long_1d.csv') if asset == 'spx' else None
+    if d is None:
+        d = daily_close(f'yh_{asset}_1d.csv')
+    return d[d.index >= ASSETS[asset]['start']]
+
+
+def zigzag(s, th):
+    """Alternating peaks/troughs where the move between them is at least th (e.g. 0.25 = 25%)."""
+    piv = []
+    trend = 0
+    hi_i = lo_i = 0
+    for i in range(1, len(s)):
+        v = s.iloc[i]
+        if trend >= 0:
+            if v > s.iloc[hi_i]:
+                hi_i = i
+            if v <= s.iloc[hi_i] * (1 - th):
+                piv.append((hi_i, 'peak'))
+                trend, lo_i = -1, i
+        if trend < 0:
+            if v < s.iloc[lo_i]:
+                lo_i = i
+            if v >= s.iloc[lo_i] * (1 + th):
+                piv.append((lo_i, 'trough'))
+                trend, hi_i = 1, i
+    # the first pivot may be a trough reached before any confirmed peak
+    return piv, trend, (hi_i if trend >= 0 else lo_i)
+
+
+def analogs(f, m, tol, months_ahead, an_from):
+    """Past moments with a similar drawdown at a similar distance from the high.
+    f: fine (daily) series, m: monthly averages (for volatility)."""
+    runmax = f.cummax()
+    dd = (f / runmax - 1).values
+    # days since the running high
+    hi_date = f.index.to_series().where(f.values >= runmax.values - 1e-12).ffill()
+    since = (f.index.to_series() - hi_date).dt.days.values
+    dd0, since0 = float(dd[-1]), int(since[-1])
+    cur_hi = f.index[-1] - pd.Timedelta(days=since0)
+    span = max(60, since0 * 0.5)
+    # monthly volatility (std of monthly log changes over the previous 36 months)
+    ml = np.log(m).diff()
+    vol = ml.rolling(36, min_periods=18).std()
+    vol_now = float(vol.dropna().iloc[-1])
+    H = len(months_ahead)
+    idx = f.index
+    ok = (idx >= pd.Timestamp(an_from)) & (idx < cur_hi - pd.Timedelta(days=30)) & (idx <= idx[-1] - pd.Timedelta(days=180))
+    tries = [tol, tol * 1.5, tol * 2.2]
+    for t in tries:
+        mask = ok & (np.abs(dd - dd0) <= t) & (np.abs(since - since0) <= span)
+        if dd0 > -0.02:
+            mask &= dd > -0.03
+        cand = np.where(mask)[0]
+        eps = []
+        for i in cand:
+            sc = abs(dd[i] - dd0) / t + abs(since[i] - since0) / span
+            if eps and (idx[i] - idx[eps[-1][-1][0]]).days <= 270:
+                eps[-1].append((i, sc))
+            else:
+                eps.append([(i, sc)])
+        picks = [min(e, key=lambda x: x[1])[0] for e in eps]
+        if len(picks) >= 3 or t == tries[-1]:
+            break
+    out = []
+    for i in picks:
+        d0 = idx[i]
+        v_then = vol.asof(d0)
+        k_scale = 1.0 if not (v_then and v_then == v_then) else float(np.clip(vol_now / v_then, 0.33, 3.0))
+        raw, adj = [1.0], [1.0]
+        for k in range(1, H + 1):
+            dk = d0 + pd.DateOffset(months=k)
+            if dk > idx[-1]:
+                raw.append(None)
+                adj.append(None)
+                continue
+            r = float(f.asof(dk) / f.iloc[i])
+            raw.append(r)
+            adj.append(float(np.exp(np.log(r) * k_scale)))
+
+        def pct(k):
+            return None if k >= len(raw) or raw[k] is None else round((raw[k] - 1) * 100, 1)
+        nxt = f[(idx > d0) & (idx <= d0 + pd.DateOffset(months=24))]
+        worst = round((float(nxt.min()) / float(f.iloc[i]) - 1) * 100, 1) if len(nxt) else None
+        out.append({'date': d0.strftime('%Y-%m-%d'), 'dd': round(float(dd[i]) * 100, 1), 'since': int(since[i]),
+                    'r12': pct(12), 'r24': pct(24), 'r36': pct(36), 'worst24': worst, 'vol_scale': round(k_scale, 2),
+                    'fwd': adj})
+    ath = float(runmax.iloc[-1])
+    return {'dd': round(dd0 * 100, 1), 'since_days': since0, 'since_months': round(since0 / 30.44, 1),
+            'peak_date': cur_hi.strftime('%Y-%m-%d'), 'peak': round(ath, 2), 'tol_used': round(t * 100, 1),
+            'vol_now': round(vol_now * 100, 1), 'list': out}
+
+
+def corridor(an, anchor, months):
+    rows = []
+    for k in range(1, len(months) + 1):
+        vals = [a['fwd'][k] for a in an if k < len(a['fwd']) and a['fwd'][k] is not None]
+        n = len(vals)
+        if n == 0:
+            rows.append(None)
+            continue
+        v = np.array(vals)
+        if n >= 5:
+            p = np.percentile(v, [10, 25, 50, 75, 90])
+            row = {'lo': p[0], 'pes': p[1], 'mid': p[2], 'opt': p[3], 'hi': p[4]}
+        else:
+            row = {'lo': v.min(), 'pes': v.min(), 'mid': float(np.median(v)), 'opt': v.max(), 'hi': v.max()}
+        rows.append({'d': months[k - 1].strftime('%Y-%m'), 'n': n,
+                     **{kk: round(float(vv) * anchor, 2) for kk, vv in row.items()}})
+    return rows
+
+
+def analog_paths(an, anchor, months):
+    return [{'from': a['date'], 'path': [[months[k - 1].strftime('%Y-%m'), round(a['fwd'][k] * anchor, 2)]
+                                         for k in range(1, len(months) + 1) if k < len(a['fwd']) and a['fwd'][k] is not None]}
+            for a in an]
+
+
+def major_peaks(f, pivots):
+    """Cycle tops: zigzag peaks that were (near) a new all-time high."""
+    runmax = f.cummax().values
+    return [i for i, t in pivots if t == 'peak' and f.iloc[i] >= 0.95 * runmax[i]]
+
+
+def past_cycles(f, pivots):
+    """For each past cycle top: how deep the fall went, how long to the bottom, how long to a new high."""
+    tops = major_peaks(f, pivots)
+    out = []
+    for i in tops:
+        later = [j for j, t in pivots if t == 'trough' and j > i]
+        if not later:
+            continue
+        # the bottom of this cycle = lowest point before the price is back above the top
+        back = np.where(f.values[i + 1:] >= f.iloc[i])[0]
+        end = i + 1 + back[0] if len(back) else len(f)
+        j = i + int(np.argmin(f.values[i:end]))
+        if f.iloc[j] / f.iloc[i] - 1 > -0.15:
+            continue
+        out.append({'top': f.index[i].strftime('%Y-%m-%d'), 'top_v': round(float(f.iloc[i]), 2),
+                    'bottom': f.index[j].strftime('%Y-%m-%d'), 'bottom_v': round(float(f.iloc[j]), 2),
+                    'depth': round((float(f.iloc[j]) / float(f.iloc[i]) - 1) * 100, 1),
+                    'months_down': round((f.index[j] - f.index[i]).days / 30.44, 1),
+                    'months_to_new_high': round((f.index[end] - f.index[i]).days / 30.44, 1) if end < len(f) else None})
+    return out
+
+
+def cycles_overlay(f, pivots, n_last=3):
+    """Paths after the last few cycle tops (plus the current high), all = 1.0 at the top."""
+    peaks = major_peaks(f, pivots)
+    cur_hi = int(np.argmax(f.values[peaks[-1]:]) + peaks[-1]) if peaks else int(np.argmax(f.values))
+    use = peaks[-n_last:]
+    if cur_hi not in use and (f.iloc[cur_hi] > f.iloc[use[-1]] if use else True):
+        use = (use + [cur_hi])[-(n_last + 1):]
+    out = []
+    for i in use:
+        d0, v0 = f.index[i], float(f.iloc[i])
+        path = []
+        for k in range(0, 61):
+            dk = d0 + pd.DateOffset(months=k)
+            if dk > f.index[-1]:
+                break
+            path.append(round(float(f.asof(dk)) / v0, 4))
+        out.append({'peak': d0.strftime('%Y-%m-%d'), 'value': round(v0, 2), 'path': path, 'current': i == use[-1]})
+    return out
+
+
+def year_rows(series_daily, fomc, cpi_yoy):
+    years = {}
+    for y in range(2010, 2027):
+        row = {'year': y, 'assets': {}}
+        for a, d in series_daily.items():
+            sy = d[(d.index.year == y)]
+            if len(sy) < 5:
+                continue
+            prev = d[d.index.year < y]
+            start = prev.iloc[-1] if len(prev) else sy.iloc[0]
+            dd = float((sy / sy.cummax() - 1).min())
+            row['assets'][a] = {'chg': round(float(sy.iloc[-1] / start - 1) * 100, 1), 'end': round(float(sy.iloc[-1]), 2),
+                                'maxdd': round(dd * 100, 1), 'partial': bool(y == d.index[-1].year)}
+        fy = [e for e in fomc if e['date'].startswith(str(y))]
+        row['fed'] = {'hikes': sum(1 for e in fy if e['kind'] == 'hike'), 'cuts': sum(1 for e in fy if e['kind'] == 'cut'),
+                      'bp': sum(e['change_bp'] for e in fy), 'end': fy[-1]['hi'] if fy else (0.25 if y < 2014 else None)}
+        row['cpi'] = cpi_yoy.get(y)
+        row['shutdown_days'] = sum(n for s0, _, n in SHUTDOWNS if s0.startswith(str(y)))
+        row['facts'] = list(FACTS.get(y, []))
+        years[y] = row
+    return years
+
+
+def main():
+    study = json.load(open(os.path.join(OUT, 'study.json'), encoding='utf-8'))
+    fomc = study['fomc_list']
+    # Fed upper bound by month 2010..now (0.25 until the first hike in Dec 2015)
+    rate = []
+    cur = 0.25
+    fed_by_month = {}
+    for e in fomc:
+        fed_by_month.setdefault(e['date'][:7], []).append(e)
+    for mth in pd.date_range('2010-01-01', pd.Timestamp.today().normalize(), freq='MS'):
+        for e in fed_by_month.get(mth.strftime('%Y-%m'), []):
+            cur = e['hi']
+        rate.append([mth.strftime('%Y-%m'), cur])
+
+    # CPI year-over-year in December (or latest month)
+    cpi_yoy = {}
+    p = os.path.join(RAW, 'cpi_cpi.csv')
+    if os.path.exists(p):
+        c = pd.read_csv(p)
+        c['value'] = pd.to_numeric(c['value'], errors='coerce')
+        c = c.dropna()
+        cs = pd.Series(c['value'].values, index=pd.to_datetime(c['month'] + '-01'))
+        yoy = (cs / cs.shift(12) - 1) * 100
+        for y in range(2013, 2027):
+            v = yoy[yoy.index.year == y].dropna()
+            if len(v):
+                cpi_yoy[y] = {'dec': round(float(v.iloc[-1]), 1), 'max': round(float(v.max()), 1),
+                              'month': v.index[-1].strftime('%m')}
+
+    out = {'generated': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'), 'assets': {}, 'fed_rate': rate,
+           'fed_moves': [{'d': e['date'], 'k': e['kind'], 'bp': e['change_bp']} for e in fomc if e['kind'] != 'hold'],
+           'shutdowns': [{'from': a, 'to': b, 'days': n} for a, b, n in SHUTDOWNS]}
+    daily_for_years = {}
+    for a, cfg in ASSETS.items():
+        m, last, last_date = monthly(a)
+        ser = fine(a, m)
+        piv, trend, run_i = zigzag(ser, cfg['zz'])
+        months_ahead = list(pd.date_range(m.index[-1] + pd.offsets.MonthBegin(1), END, freq='MS'))
+        an = analogs(ser, m, cfg['tol'], months_ahead, cfg['an_from'])
+        corr = corridor(an['list'], float(ser.iloc[-1]), months_ahead)
+        paths = analog_paths(an['list'], float(ser.iloc[-1]), months_ahead)
+        # phases between pivots, plus the running one
+        pts = [(ser.index[i], float(ser.iloc[i]), t) for i, t in piv]
+        phases = []
+        for (d0, v0, t0), (d1, v1, t1) in zip(pts, pts[1:]):
+            phases.append({'from': d0.strftime('%Y-%m-%d'), 'to': d1.strftime('%Y-%m-%d'), 'kind': 'up' if t0 == 'trough' else 'down',
+                           'chg': round((v1 / v0 - 1) * 100, 1), 'months': round((d1 - d0).days / 30.44)})
+        if pts:
+            d0, v0, t0 = pts[-1]
+            phases.append({'from': d0.strftime('%Y-%m-%d'), 'to': ser.index[-1].strftime('%Y-%m-%d'),
+                           'kind': 'up' if t0 == 'trough' else 'down', 'chg': round((ser.iloc[-1] / v0 - 1) * 100, 1),
+                           'months': round((ser.index[-1] - d0).days / 30.44), 'open': True})
+        hist = [[d.strftime('%Y-%m'), round(float(v), 2)] for d, v in m.items()]
+        for x in an['list']:
+            x.pop('fwd')
+        out['assets'][a] = {
+            'label': cfg['label'], 'last': round(last, 2), 'last_date': str(pd.Timestamp(last_date).date()),
+            'history': hist, 'pivots': [{'d': d.strftime('%Y-%m-%d'), 'v': round(v, 2), 't': t} for d, v, t in pts],
+            'phases': phases, 'now': {k: v for k, v in an.items() if k != 'list'}, 'analogs': an['list'],
+            'corridor': [c for c in corr if c], 'paths': paths, 'cycles': cycles_overlay(ser, piv), 'zz': cfg['zz'],
+            'past_cycles': [c for c in past_cycles(ser, piv) if c['top'] < an['peak_date']],
+            'turned_bear': {'n': sum(1 for x in an['list'] if x['worst24'] is not None and x['r12'] is not None),
+                            'k': sum(1 for x in an['list'] if x['worst24'] is not None and x['r12'] is not None
+                                     and (1 + x['worst24'] / 100) * (1 + an['dd'] / 100) <= 1 - cfg['zz'])},
+            'an_from': cfg['an_from'],
+        }
+        dd_ = daily_close('yh_spx_1d.csv' if a == 'spx' else f'yh_{a}_1d.csv')
+        if dd_ is not None:
+            daily_for_years[a] = dd_
+    years = year_rows(daily_for_years, fomc, cpi_yoy)
+    # facts computed from data
+    for a, A in out['assets'].items():
+        for pv in A['pivots']:
+            y = int(pv['d'][:4])
+            if y in years and y >= 2010:
+                word = 'връх' if pv['t'] == 'peak' else 'дъно'
+                dd_, mm_ = pv['d'][8:10], pv['d'][5:7]
+                years[y]['facts'].append(f"{A['label']}: {word} на цикъла {dd_}.{mm_}.{y} — {pv['v']:,.0f}".replace(',', ' '))
+    for y, row in years.items():
+        fd = row['fed']
+        if fd['hikes'] or fd['cuts']:
+            parts = []
+            if fd['hikes']:
+                parts.append(f"{fd['hikes']} {'повишение' if fd['hikes'] == 1 else 'повишения'}")
+            if fd['cuts']:
+                parts.append(f"{fd['cuts']} {'понижение' if fd['cuts'] == 1 else 'понижения'}")
+            row['facts'].append(f"Fed: {' и '.join(parts)} ({'+' if fd['bp'] > 0 else ''}{fd['bp']} б.т.)")
+        if row['shutdown_days']:
+            row['facts'].append(f"Shutdown: {row['shutdown_days']} дни")
+        if row['cpi'] and row['cpi']['max'] >= 5:
+            row['facts'].append(f"Инфлация в САЩ до {row['cpi']['max']}% годишно")
+    # future years from the corridors
+    future = {}
+    for y in range(2027, 2031):
+        row = {'year': y, 'facts': list(FACTS.get(y, [])), 'assets': {}}
+        for a, A in out['assets'].items():
+            c = [x for x in A['corridor'] if x['d'] == f'{y}-12'] or [x for x in A['corridor'] if x['d'].startswith(str(y))][-1:]
+            if c:
+                c = c[0]
+                row['assets'][a] = {'pes': c['pes'], 'mid': c['mid'], 'opt': c['opt'], 'n': c['n']}
+        future[y] = row
+    out['years'] = {**{str(k): v for k, v in years.items()}, **{str(k): v for k, v in future.items()}}
+    with open(os.path.join(OUT, 'scale.json'), 'w', encoding='utf-8') as fh:
+        json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))
+    for a, A in out['assets'].items():
+        print(a, 'now', A['now'], 'analogs', len(A['analogs']), 'pivots', len(A['pivots']))
+
+
+if __name__ == '__main__':
+    main()
