@@ -1,35 +1,35 @@
-fetch 2026-12-17 11:42 UTC
+fetch 2026-12-18 01:31 UTC
 [   1s] OK   yahoo 1d GC=F rows=4266 last=2026-12-17 00:00:00
-[   2s] OK   yahoo 1d BTC-USD rows=4475 last=2026-12-17 00:00:00
-[   4s] OK   yahoo 1d ^GSPC rows=4265 last=2026-12-16 00:00:00
-[   5s] OK   yahoo 1d EURUSD=X rows=4415 last=2026-12-17 00:00:00
-[   6s] OK   yahoo 1d ETH-USD rows=3326 last=2026-12-17 00:00:00
+[   2s] OK   yahoo 1d BTC-USD rows=4475 last=2026-12-18 00:00:00
+[   3s] OK   yahoo 1d ^GSPC rows=4266 last=2026-12-17 00:00:00
+[   4s] OK   yahoo 1d EURUSD=X rows=4416 last=2026-12-18 00:00:00
+[   5s] OK   yahoo 1d ETH-USD rows=3326 last=2026-12-18 00:00:00
 [   7s] OK   yahoo 1d SI=F rows=4265 last=2026-12-17 00:00:00
 [   8s] OK   yahoo 1d ES=F rows=4267 last=2026-12-17 00:00:00
-[  10s] OK   yahoo 1d ^TNX rows=4263 last=2026-12-16 00:00:00
-[  11s] OK   yahoo 1d ^FVX rows=4263 last=2026-12-16 00:00:00
-[  12s] OK   yahoo 1d ^IRX rows=4263 last=2026-12-16 00:00:00
+[   9s] OK   yahoo 1d ^TNX rows=4264 last=2026-12-17 00:00:00
+[  10s] OK   yahoo 1d ^FVX rows=4264 last=2026-12-17 00:00:00
+[  11s] OK   yahoo 1d ^IRX rows=4264 last=2026-12-17 00:00:00
 [  13s] OK   yahoo 1d CL=F rows=4266 last=2026-12-17 00:00:00
 [  14s] OK   yahoo 1d DX-Y.NYB rows=4267 last=2026-12-17 00:00:00
 [  15s] OK   yahoo 1d ^VIX rows=4269 last=2026-12-17 00:00:00
-[  17s] OK   yahoo long ^GSPC rows=19362
-[  17s] OK   yahoo 1h BTC-USD rows=17451
-[  18s] OK   yahoo 1h GC=F rows=13666
-[  20s] OK   yahoo 1h ES=F rows=13634
-[  21s] OK   yahoo 1h EURUSD=X rows=17166
-[  23s] OK   yahoo 1h ETH-USD rows=17448
-[  24s] OK   fomc_current.html 167170b links=49
-[  24s] OK   fomc_2014.html 96265b links=8
+[  16s] OK   yahoo long ^GSPC rows=19363
+[  16s] OK   yahoo 1h BTC-USD rows=17440
+[  18s] OK   yahoo 1h GC=F rows=13679
+[  19s] OK   yahoo 1h ES=F rows=13647
+[  21s] OK   yahoo 1h EURUSD=X rows=17155
+[  22s] OK   yahoo 1h ETH-USD rows=17437
+[  23s] OK   fomc_current.html 167170b links=49
+[  23s] OK   fomc_2014.html 96265b links=8
 [  24s] OK   fomc_2015.html 95417b links=8
 [  24s] OK   fomc_2016.html 96005b links=8
 [  24s] OK   fomc_2017.html 95376b links=8
 [  24s] OK   fomc_2018.html 95881b links=8
-[  25s] OK   fomc_2019.html 97520b links=9
-[  25s] OK   fomc_2020.html 98731b links=12
-[  72s] OK   statements 110 parsed=91
-[  72s] OK   bls_cpi_archive.html via browser 128856b
-[  72s] OK   bls_cpi_schedule.html via browser 55415b
-[  73s] OK   bls api CUSR0000SA0 179
-[  73s] OK   bls api CUSR0000SA0L1E 179
-[  73s] OK   dh_gold_monthly.csv 35764b
-[  73s] done
+[  24s] OK   fomc_2019.html 97520b links=9
+[  24s] OK   fomc_2020.html 98731b links=12
+[  73s] OK   statements 110 parsed=91
+[  73s] OK   bls_cpi_archive.html via browser 128856b
+[  73s] OK   bls_cpi_schedule.html via browser 55415b
+[  74s] OK   bls api CUSR0000SA0 179
+[  74s] OK   bls api CUSR0000SA0L1E 179
+[  74s] OK   dh_gold_monthly.csv 35764b
+[  74s] done
